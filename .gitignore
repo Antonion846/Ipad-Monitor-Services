@@ -1,0 +1,26 @@
+# Binarios compilados y símbolos de depuración (pueden contener rutas locales)
+*.exe
+*.dll
+*.pdb
+*.obj
+
+# Configuración local, variables de entorno o secretos locales
+.env
+.env.*
+*.local
+*.local.*
+*secret*
+*pin*
+
+# Registros y temporales
+*.log
+*.tmp
+*.cache
+
+# Editores y sistema operativo
+.vs/
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+.DS_Store

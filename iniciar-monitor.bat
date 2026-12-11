@@ -1,0 +1,8 @@
+@echo off
+cd /d "%~dp0"
+if not exist "MonitorServer.exe" (
+    echo Compilando MonitorServer.exe...
+    C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /optimize+ /debug- /r:System.Runtime.dll /r:System.Threading.Tasks.dll /r:System.Runtime.InteropServices.WindowsRuntime.dll /r:System.Runtime.WindowsRuntime.dll /r:C:\Windows\System32\WinMetadata\Windows.Media.winmd /r:C:\Windows\System32\WinMetadata\Windows.Foundation.winmd /r:C:\Windows\System32\WinMetadata\Windows.Storage.winmd /out:MonitorServer.exe MonitorServer.cs
+)
+MonitorServer.exe 8080 %*
+pause
