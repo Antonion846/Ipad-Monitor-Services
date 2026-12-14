@@ -163,7 +163,83 @@ namespace PcMonitor
         static long _prevNetTx = 0;
         static DateTime _prevNetTime = DateTime.MinValue;
 
+        static void StopPreviousInstances()
+        {
+            try
+            {
+                int currentPid = Process.GetCurrentProcess().Id;
+                Process[] existing = Process.GetProcessesByName("MonitorServer");
+                bool closedAny = false;
+                for (int i = 0; i < existing.Length; i++)
+                {
+                    Process p = existing[i];
+                    try
+                    {
+                        if (p.Id != currentPid)
+                        {
+                            p.Kill();
+                            p.WaitForExit(1500);
+                            closedAny = true;
+                        }
+                    }
+                    catch { }
+                    finally
+                    {
+                        try { p.Dispose(); } catch { }
+                    }
+                }
+                if (closedAny)
+                {
+                    Console.WriteLine("  [INFO] Se cerro automaticamente una instancia previa de MonitorServer.");
+                    Thread.Sleep(250);
+                }
+            }
+            catch { }
+        }
+
+        static TcpListener BindListenerWithFallback(int requestedPort, out int actualPort)
+        {
+            for (int offset = 0; offset <= 10; offset++)
+            {
+                int candidate = requestedPort + offset;
+                if (candidate > 65535) break;
+                TcpListener candidateListener = new TcpListener(IPAddress.Any, candidate);
+                try
+                {
+                    candidateListener.Start();
+                    actualPort = candidate;
+                    if (offset > 0)
+                    {
+                        Console.WriteLine("  [AVISO] El puerto " + requestedPort + " estaba ocupado por otro programa. Usando puerto " + actualPort + ".");
+                    }
+                    return candidateListener;
+                }
+                catch (SocketException)
+                {
+                    try { candidateListener.Stop(); } catch { }
+                }
+            }
+            actualPort = requestedPort;
+            return null;
+        }
+
         static void Main(string[] args)
+        {
+            try
+            {
+                RunServer(args);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("");
+                Console.WriteLine("  [ERROR] No se pudo iniciar MonitorServer: " + ex.Message);
+                Console.WriteLine("  Presiona Enter para salir...");
+                try { Console.ReadLine(); } catch { }
+                Environment.Exit(1);
+            }
+        }
+
+        static void RunServer(string[] args)
         {
             ThreadPool.SetMinThreads(32, 32);
             ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072 | SecurityProtocolType.Tls12;
@@ -209,7 +285,21 @@ namespace PcMonitor
                 _webRoot = Path.Combine(Directory.GetCurrentDirectory(), "web");
             }
 
+            StopPreviousInstances();
+
+            int boundPort;
+            TcpListener listener = BindListenerWithFallback(port, out boundPort);
+            if (listener == null)
+            {
+                Console.WriteLine("  [ERROR] Los puertos " + port + " al " + (port + 10) + " estan ocupados.");
+                Console.WriteLine("  Ejecuta: MonitorServer.exe --port 9090");
+                Console.WriteLine("  Presiona Enter para salir...");
+                try { Console.ReadLine(); } catch { }
+                return;
+            }
+            port = boundPort;
             _serverPort = port;
+
             _cpuName = ReadCpuName();
             PrimeCounters();
 
@@ -217,9 +307,6 @@ namespace PcMonitor
             StartBgThread(MediaMonitorLoop, ThreadPriority.Normal);
             StartBgThread(AudioCaptureLoop, ThreadPriority.AboveNormal);
             StartBgThread(UsbWatcherLoop, ThreadPriority.BelowNormal);
-
-            TcpListener listener = new TcpListener(IPAddress.Any, port);
-            listener.Start();
 
             Console.WriteLine("==================================================");
             Console.WriteLine("  PC + YouTube Music Monitor (USB + Bajo Consumo)");
