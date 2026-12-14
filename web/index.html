@@ -1589,13 +1589,26 @@
       font-weight: 700;
       cursor: pointer;
     }
+    .tb-btn.eco-on {
+      background-color: rgba(16, 185, 129, 0.18);
+      border-color: #10b981;
+      color: #6ee7b7;
+    }
+    body.eco-dark {
+      background-color: #020408;
+    }
+    body.eco-dark .widget,
+    body.eco-dark .toolbar {
+      background-color: #090d15;
+    }
   </style>
 </head>
 <body>
   <div class="toolbar">
     <div class="tb-left">
       <div id="statusDot" class="status-dot"></div>
-      <span id="hostTitle" class="tb-host">PC</span>
+      <span id="hostTitle" class="tb-host">Mi PC</span>
+      <span id="transportBadge" class="badge">Red</span>
       <span id="latencyBadge" class="badge">-- ms</span>
     </div>
 
@@ -1603,10 +1616,11 @@
     <div id="restoreBar" class="tb-center"></div>
 
     <div class="tb-right">
+      <button id="ecoModeBtn" class="tb-btn eco-on" onclick="toggleEcoMode()" title="Ahorro de bater&iacute;a para iPad">Eco: ON</button>
       <div class="btn-group">
-        <button class="btn-rate active" onclick="setRate(1000, this)">1s</button>
-        <button class="btn-rate" onclick="setRate(2000, this)">2s</button>
-        <button class="btn-rate" onclick="setRate(5000, this)">5s</button>
+        <button id="rate1sBtn" class="btn-rate" onclick="setRate(1000, this)">1s</button>
+        <button id="rate2sBtn" class="btn-rate active" onclick="setRate(2000, this)">2s</button>
+        <button id="rate5sBtn" class="btn-rate" onclick="setRate(5000, this)">5s</button>
       </div>
       <button id="editModeBtn" class="tb-btn" onclick="toggleEditMode()">Editar</button>
       <button class="tb-btn" onclick="resetLayout()">Restaurar</button>
@@ -2014,7 +2028,10 @@
       var MAX_POINTS = 45;
       var GRID = 12;
       var STORAGE_KEY = "pcMonitorWidgets_v3";
-      var pollMs = 1000;
+      var pollMs = 2000;
+      var ecoMode = true;
+      var animRunning = false;
+      var lastFrameMs = 0;
       var timerId = null;
       var lastThumbKey = "";
       var topZ = 10;
@@ -2181,6 +2198,7 @@
         updateClockScale();
         audioCanvasDirty = true;
         redrawAllSparklines();
+        if (typeof wakeAudioLoop === "function") wakeAudioLoop();
       }
 
       window.closeWidget = function (id) {
@@ -2284,7 +2302,10 @@
           el.style.width = nw + "px";
           el.style.height = nh + "px";
           if (activeOp.id === "w-clock") updateClockScale();
-          if (activeOp.id === "w-media") audioCanvasDirty = true;
+          if (activeOp.id === "w-media") {
+            audioCanvasDirty = true;
+            if (typeof wakeAudioLoop === "function") wakeAudioLoop();
+          }
           redrawAllSparklines();
         }
 
@@ -2338,15 +2359,20 @@
       function pad2(n) { return n < 10 ? "0" + n : String(n); }
 
       function updateClock() {
+        if (document.hidden) return;
         var now = new Date();
         var hm = pad2(now.getHours()) + ":" + pad2(now.getMinutes());
         setText("clockHm", hm);
         setText("clockSec", ":" + pad2(now.getSeconds()));
         setText("clockDate", DAYS_ES[now.getDay()] + ", " + now.getDate() + " " + MONTHS_ES[now.getMonth()] + " " + now.getFullYear());
         setText("fsClockPill", hm);
+        if (!animRunning && mediaIsPlaying && !seekDragging) {
+          updateTimelineBars();
+          if (window.__fsOpen && fsScene === 3) updateActiveLyric(getLivePosSec());
+        }
       }
       updateClock();
-      setInterval(updateClock, 500);
+      setInterval(updateClock, 1000);
 
       // ===== Gauges & Sparklines =====
       function setGauge(arcId, textId, pct, baseColor) {
@@ -2373,7 +2399,7 @@
       function drawSparkline(canvasId, data, lineColor, fillRgba) {
         var canvas = document.getElementById(canvasId);
         if (!canvas || !canvas.getContext || !canvas.parentNode) return;
-        var dpr = window.devicePixelRatio || 1;
+        var dpr = ecoMode ? 1 : (window.devicePixelRatio || 1);
         var w = canvas.parentNode.clientWidth - 12;
         var h = canvas.parentNode.clientHeight - 8;
         if (w <= 10 || h <= 10) return;
@@ -2421,10 +2447,16 @@
       }
 
       function redrawAllSparklines() {
-        if (window.__fsOpen) return;
-        drawSparkline("cpuSpark", cpuHistory, "#38bdf8", "rgba(56, 189, 248, 0.16)");
-        drawSparkline("gpuSpark", gpuHistory, "#34d399", "rgba(52, 211, 153, 0.16)");
-        drawSparkline("ramSpark", ramHistory, "#a78bfa", "rgba(167, 139, 250, 0.16)");
+        if (window.__fsOpen || document.hidden) return;
+        if (layoutState["w-cpu"] && layoutState["w-cpu"].visible) {
+          drawSparkline("cpuSpark", cpuHistory, "#38bdf8", "rgba(56, 189, 248, 0.16)");
+        }
+        if (layoutState["w-gpu"] && layoutState["w-gpu"].visible) {
+          drawSparkline("gpuSpark", gpuHistory, "#34d399", "rgba(52, 211, 153, 0.16)");
+        }
+        if (layoutState["w-ram"] && layoutState["w-ram"].visible) {
+          drawSparkline("ramSpark", ramHistory, "#a78bfa", "rgba(167, 139, 250, 0.16)");
+        }
       }
 
       function formatUptime(sec) {
@@ -2651,6 +2683,7 @@
 
         cachedAudioDirtyPalette = true;
         audioCanvasDirty = true;
+        if (typeof wakeAudioLoop === "function") wakeAudioLoop();
       }
 
       function fmtSec(sec) {
@@ -3200,7 +3233,7 @@
       }
 
       function fetchMetrics() {
-        if (pinModalOpen) return;
+        if (pinModalOpen || document.hidden) return;
         var t0 = new Date().getTime();
         var xhr = new XMLHttpRequest();
         xhr.open("GET", "/api/metrics?t=" + t0, true);
@@ -3209,6 +3242,13 @@
           if (xhr.readyState !== 4) return;
           if (xhr.status === 200) {
             try {
+              var tr = xhr.getResponseHeader("X-Monitor-Transport") || "LAN";
+              var trEl = document.getElementById("transportBadge");
+              if (trEl) {
+                var isUsb = (tr === "USB" || tr === "USB-Local");
+                setText("transportBadge", isUsb ? "USB" : "Red");
+                trEl.className = isUsb ? "badge ok" : "badge";
+              }
               var data = JSON.parse(xhr.responseText);
               var latency = new Date().getTime() - t0;
               updateUI(data, latency);
@@ -3278,15 +3318,50 @@
             if (typeof p.viz === "number" && p.viz >= 0 && p.viz < VIZ_NAMES.length) {
               vizMode = p.viz;
             }
+            if (typeof p.eco === "boolean") {
+              ecoMode = p.eco;
+            }
           }
         } catch (e) {}
       }
 
       function saveVizPrefs() {
         try {
-          localStorage.setItem("pcMonitorVizPrefs_v1", JSON.stringify({ theme: colorThemeIdx, viz: vizMode }));
+          localStorage.setItem("pcMonitorVizPrefs_v1", JSON.stringify({ theme: colorThemeIdx, viz: vizMode, eco: ecoMode }));
         } catch (e) {}
       }
+
+      function applyEcoUI() {
+        var btn = document.getElementById("ecoModeBtn");
+        if (btn) {
+          btn.textContent = ecoMode ? "Eco: ON" : "Eco: OFF";
+          btn.className = ecoMode ? "tb-btn eco-on" : "tb-btn";
+        }
+        document.body.className = ecoMode ? "eco-dark" : "";
+        if (ecoMode && bgCtx) {
+          bgCtx.clearRect(0, 0, 120, 68);
+        }
+        if (ecoMode && albumWrapEl) {
+          albumWrapEl.style.webkitTransform = "translate3d(0,0,0) scale(1)";
+          albumWrapEl.style.transform = "translate3d(0,0,0) scale(1)";
+        }
+      }
+
+      window.toggleEcoMode = function () {
+        ecoMode = !ecoMode;
+        saveVizPrefs();
+        applyEcoUI();
+        if (ecoMode && pollMs < 2000) {
+          var b2 = document.getElementById("rate2sBtn");
+          if (b2) window.setRate(2000, b2);
+        } else if (!ecoMode && pollMs === 2000) {
+          var b1 = document.getElementById("rate1sBtn");
+          if (b1) window.setRate(1000, b1);
+        }
+        redrawAllSparklines();
+        startAudioStream();
+        wakeAudioLoop();
+      };
 
       function syncVizLabels() {
         var btn = document.getElementById("audioToggleBtn");
@@ -3331,6 +3406,7 @@
           for (var b = 0; b < 16; b++) targetBands[b] = 0;
           targetBass = 0; targetMid = 0; targetHigh = 0; targetFlux = 0;
         }
+        wakeAudioLoop();
       };
 
       var beatTimes = [];
@@ -3371,6 +3447,9 @@
         }
         if (a.bands && a.bands.length === 16) {
           for (var k = 0; k < 16; k++) targetBands[k] = Number(a.bands[k]) || 0;
+        }
+        if (audioActive || smoothBass > 0.5 || smoothMid > 0.5) {
+          wakeAudioLoop();
         }
       }
 
@@ -3479,6 +3558,7 @@
         window.setFsScene(fsScene);
         updateTimelineBars();
         wakeZenHud();
+        wakeAudioLoop();
       };
 
       window.closeFullScreen = function () {
@@ -3487,6 +3567,7 @@
         fsOverlayEl.className = "fs-overlay";
         audioCanvasDirty = true;
         redrawAllSparklines();
+        wakeAudioLoop();
       };
 
       window.addEventListener("resize", function () { fsW = 0; fsH = 0; }, false);
@@ -3880,24 +3961,26 @@
         }
 
         var w = fsW, h = fsH;
-        fsCtx.fillStyle = "#04060b";
+        fsCtx.fillStyle = ecoMode ? "#010205" : "#04060b";
         fsCtx.fillRect(0, 0, w, h);
 
         var bNorm = active ? Math.min(1, smoothBass / 85) : 0.08;
         var mNorm = active ? Math.min(1, smoothMid / 85) : 0.06;
 
-        var g1 = fsCtx.createRadialGradient(w * 0.28, h * 0.34, 10, w * 0.28, h * 0.34, w * (0.42 + bNorm * 0.22 + beatPulse * 0.1));
-        g1.addColorStop(0, rgbStr(pal1, Math.min(0.50, 0.14 + bNorm * 0.26 + beatPulse * 0.16)));
-        g1.addColorStop(1, "rgba(0,0,0,0)");
-        fsCtx.fillStyle = g1;
-        fsCtx.fillRect(0, 0, w, h);
+        if (!ecoMode) {
+          var g1 = fsCtx.createRadialGradient(w * 0.28, h * 0.34, 10, w * 0.28, h * 0.34, w * (0.42 + bNorm * 0.22 + beatPulse * 0.1));
+          g1.addColorStop(0, rgbStr(pal1, Math.min(0.50, 0.14 + bNorm * 0.26 + beatPulse * 0.16)));
+          g1.addColorStop(1, "rgba(0,0,0,0)");
+          fsCtx.fillStyle = g1;
+          fsCtx.fillRect(0, 0, w, h);
 
-        var gx2 = w * (0.72 + Math.sin(phase * 0.8) * 0.08);
-        var g2 = fsCtx.createRadialGradient(gx2, h * 0.62, 10, gx2, h * 0.62, w * (0.40 + mNorm * 0.20));
-        g2.addColorStop(0, rgbStr(pal2, Math.min(0.42, 0.12 + mNorm * 0.22)));
-        g2.addColorStop(1, "rgba(0,0,0,0)");
-        fsCtx.fillStyle = g2;
-        fsCtx.fillRect(0, 0, w, h);
+          var gx2 = w * (0.72 + Math.sin(phase * 0.8) * 0.08);
+          var g2 = fsCtx.createRadialGradient(gx2, h * 0.62, 10, gx2, h * 0.62, w * (0.40 + mNorm * 0.20));
+          g2.addColorStop(0, rgbStr(pal2, Math.min(0.42, 0.12 + mNorm * 0.22)));
+          g2.addColorStop(1, "rgba(0,0,0,0)");
+          fsCtx.fillStyle = g2;
+          fsCtx.fillRect(0, 0, w, h);
+        }
 
         if (!seekDragging) {
           var livePos = getLivePosSec();
@@ -4076,29 +4159,55 @@
           clearInterval(fallbackTimer);
           fallbackTimer = null;
         }
+        if (document.hidden) return;
+        var pollRate = ecoMode ? 180 : 110;
         if (window.EventSource) {
           try {
-            sseSource = new EventSource("/api/audio/stream");
+            sseSource = new EventSource("/api/audio/stream" + (ecoMode ? "?eco=1" : ""));
             sseSource.onmessage = function (ev) {
               if (!ev || !ev.data) return;
               try { ingestAudioPacket(JSON.parse(ev.data)); } catch (e) {}
             };
             sseSource.onerror = function () {
               if (sseSource && sseSource.readyState === 2 && !fallbackTimer) {
-                fallbackTimer = setInterval(pollAudioFallback, 110);
+                fallbackTimer = setInterval(pollAudioFallback, pollRate);
               }
             };
             return;
           } catch (e) {}
         }
-        fallbackTimer = setInterval(pollAudioFallback, 110);
+        fallbackTimer = setInterval(pollAudioFallback, pollRate);
       }
-
-      startAudioStream();
 
       var raf = window.requestAnimationFrame ||
         window.webkitRequestAnimationFrame ||
         function (cb) { return setTimeout(cb, 16); };
+
+      function wakeAudioLoop() {
+        if (!animRunning && !document.hidden) {
+          animRunning = true;
+          raf(drawAudioFrame);
+        }
+      }
+
+      document.addEventListener("visibilitychange", function () {
+        if (document.hidden) {
+          animRunning = false;
+          if (sseSource) {
+            try { sseSource.close(); } catch (e) {}
+            sseSource = null;
+          }
+          if (fallbackTimer) {
+            clearInterval(fallbackTimer);
+            fallbackTimer = null;
+          }
+        } else {
+          startAudioStream();
+          fetchMetrics();
+          redrawAllSparklines();
+          wakeAudioLoop();
+        }
+      }, false);
 
       var bgCanvas = document.getElementById("mediaBgCanvas");
       var bgCtx = bgCanvas && bgCanvas.getContext ? bgCanvas.getContext("2d") : null;
@@ -4136,26 +4245,48 @@
       }
 
       function drawAudioFrame() {
-        phase += 0.07 + (smoothBass / 100) * 0.09;
-        beatPulse *= 0.84;
+        if (document.hidden) {
+          animRunning = false;
+          return;
+        }
+
+        var tNow = Date.now();
+        if (ecoMode && (tNow - lastFrameMs) < 44) {
+          raf(drawAudioFrame);
+          return;
+        }
+        lastFrameMs = tNow;
+
+        phase += (ecoMode ? 0.14 : 0.07) + (smoothBass / 100) * 0.09;
+        beatPulse *= ecoMode ? 0.72 : 0.84;
         if (beatPulse < 0.01) beatPulse = 0;
 
         var active = audioActive && (window.__fsOpen || vizMode < 6);
-        smoothBass = smoothBass * 0.60 + (active ? targetBass : 0) * 0.40;
-        smoothMid = smoothMid * 0.62 + (active ? targetMid : 0) * 0.38;
-        smoothHigh = smoothHigh * 0.62 + (active ? targetHigh : 0) * 0.38;
-        smoothFlux = smoothFlux * 0.55 + (active ? targetFlux : 0) * 0.45;
+        smoothBass = smoothBass * 0.55 + (active ? targetBass : 0) * 0.45;
+        smoothMid = smoothMid * 0.58 + (active ? targetMid : 0) * 0.42;
+        smoothHigh = smoothHigh * 0.58 + (active ? targetHigh : 0) * 0.42;
+        smoothFlux = smoothFlux * 0.52 + (active ? targetFlux : 0) * 0.48;
 
+        var maxBandEnergy = 0;
         for (var b = 0; b < 16; b++) {
           var tgt = active ? targetBands[b] : 0;
           if (tgt > displayBands[b]) displayBands[b] = displayBands[b] * 0.18 + tgt * 0.82;
-          else displayBands[b] = displayBands[b] * 0.68 + tgt * 0.32;
+          else displayBands[b] = displayBands[b] * (ecoMode ? 0.56 : 0.68) + tgt * (ecoMode ? 0.44 : 0.32);
           if (displayBands[b] > peakCaps[b]) peakCaps[b] = displayBands[b];
-          else peakCaps[b] = Math.max(0, peakCaps[b] - 1.25);
+          else peakCaps[b] = Math.max(0, peakCaps[b] - (ecoMode ? 2.6 : 1.25));
+          if (peakCaps[b] > maxBandEnergy) maxBandEnergy = peakCaps[b];
+          if (displayBands[b] > maxBandEnergy) maxBandEnergy = displayBands[b];
         }
+
+        var keepSpinningVinyl = window.__fsOpen && fsScene === 0 && (mediaIsPlaying || vinylSpeed > 0.03);
+        var settledIdle = !active && maxBandEnergy < 0.6 && smoothBass < 0.5 && beatPulse === 0 && !keepSpinningVinyl;
 
         if (window.__fsOpen) {
           drawFullScreenStage(audioActive);
+          if (settledIdle) {
+            animRunning = false;
+            return;
+          }
           raf(drawAudioFrame);
           return;
         }
@@ -4166,11 +4297,11 @@
 
         var mediaSt = layoutState["w-media"];
         if (mediaSt && !mediaSt.visible) {
-          raf(drawAudioFrame);
+          animRunning = false;
           return;
         }
 
-        if (albumWrapEl) {
+        if (albumWrapEl && !ecoMode) {
           if (active) {
             var sc = 1 + (smoothBass / 100) * 0.11 + beatPulse * 0.08;
             albumWrapEl.style.webkitTransform = "translate3d(0,0,0) scale(" + sc.toFixed(3) + ")";
@@ -4181,7 +4312,9 @@
           }
         }
 
-        drawMediaBackdrop();
+        if (!ecoMode) {
+          drawMediaBackdrop();
+        }
 
         if (audioWrapEl && audioCanvasEl && audioCtx) {
           if (audioCanvasDirty || cachedAudioW <= 0) {
@@ -4206,8 +4339,7 @@
             audioCtx.clearRect(0, 0, w, h);
 
             if (vizMode < 6) {
-              // Soft ambient glow wash on beat (NO rectangles!)
-              if (active && (beatPulse > 0.06 || smoothBass > 38)) {
+              if (!ecoMode && active && (beatPulse > 0.06 || smoothBass > 38)) {
                 var flashA = Math.min(0.26, beatPulse * 0.20 + (smoothBass / 100) * 0.08);
                 audioCtx.fillStyle = rgbStr(pal1, flashA.toFixed(2));
                 audioCtx.fillRect(0, 0, w, h);
@@ -4217,18 +4349,31 @@
           }
         }
 
+        if (settledIdle) {
+          animRunning = false;
+          return;
+        }
         raf(drawAudioFrame);
       }
 
       loadVizPrefs();
+      applyEcoUI();
+      if (!ecoMode) {
+        pollMs = 1000;
+        var r1 = document.getElementById("rate1sBtn");
+        var r2 = document.getElementById("rate2sBtn");
+        if (r1) r1.className = "btn-rate active";
+        if (r2) r2.className = "btn-rate";
+      }
       applyPaletteStyles();
       syncVizLabels();
       loadLayout();
       bindWidgetEvents();
       applyLayout();
+      startAudioStream();
       fetchMetrics();
       timerId = setInterval(fetchMetrics, pollMs);
-      raf(drawAudioFrame);
+      wakeAudioLoop();
     })();
   </script>
 </body>

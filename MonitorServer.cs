@@ -137,6 +137,9 @@ namespace PcMonitor
         static bool _hideProcesses = false;
         static string _accessPin = "";
         static readonly HashSet<string> _validSessions = new HashSet<string>();
+        static readonly object _usbLock = new object();
+        static HashSet<string> _usbIps = new HashSet<string>();
+        static int _serverPort = 8080;
 
         static string _latestJson = "{\"ready\":false}";
         static string _latestAudioJson = "{\"active\":false,\"level\":0,\"bass\":0,\"mid\":0,\"high\":0,\"beat\":false,\"bands\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}";
@@ -206,38 +209,35 @@ namespace PcMonitor
                 _webRoot = Path.Combine(Directory.GetCurrentDirectory(), "web");
             }
 
+            _serverPort = port;
             _cpuName = ReadCpuName();
             PrimeCounters();
 
             StartBgThread(SamplerLoop, ThreadPriority.Normal);
             StartBgThread(MediaMonitorLoop, ThreadPriority.Normal);
             StartBgThread(AudioCaptureLoop, ThreadPriority.AboveNormal);
+            StartBgThread(UsbWatcherLoop, ThreadPriority.BelowNormal);
 
             TcpListener listener = new TcpListener(IPAddress.Any, port);
             listener.Start();
 
             Console.WriteLine("==================================================");
-            Console.WriteLine("  PC + YouTube Music Monitor para iPad mini 2");
+            Console.WriteLine("  PC + YouTube Music Monitor (USB + Bajo Consumo)");
             Console.WriteLine("==================================================");
             Console.WriteLine("  Puerto: " + port);
-            Console.WriteLine("  Red permitida: Solo red local privada (RFC 1918 / Loopback)");
+            Console.WriteLine("  Red permitida: Solo USB / Cable / Red privada (RFC 1918 / Loopback)");
             Console.WriteLine("  Proteccion PIN: " + (string.IsNullOrEmpty(_accessPin) ? "Desactivada (opcional con --pin o MONITOR_PIN)" : "ACTIVA"));
             Console.WriteLine("  Privacidad host: " + (_showHostname ? "Mostrando nombre real" : "Oculto ('Mi PC')"));
             Console.WriteLine("");
-            Console.WriteLine("  Abre alguna de estas URLs en Safari de tu iPad:");
-            List<string> ips = GetLocalIPv4Addresses();
-            if (ips.Count == 0)
+            Console.WriteLine("  Direcciones activas (prioridad USB / Cable):");
+            Console.WriteLine("  [USB Pantalla / Local] -> http://127.0.0.1:" + port + "/");
+            List<EndpointEntry> eps = GetLocalEndpoints(true);
+            for (int i = 0; i < eps.Count; i++)
             {
-                Console.WriteLine("  http://localhost:" + port + "/");
-            }
-            else
-            {
-                foreach (string ip in ips)
-                {
-                    Console.WriteLine("  -> http://" + ip + ":" + port + "/");
-                }
+                Console.WriteLine("  [" + eps[i].Kind + "] -> http://" + eps[i].Ip + ":" + port + "/  (" + eps[i].AdapterName + ")");
             }
             Console.WriteLine("");
+            Console.WriteLine("  * Vigilando conexion por cable USB en tiempo real...");
             Console.WriteLine("  Presiona Ctrl+C para detener.");
             Console.WriteLine("==================================================");
 
@@ -506,7 +506,8 @@ namespace PcMonitor
                     {
                         string json;
                         lock (_lock) { json = _latestJson; }
-                        SendResponse(stream, "200 OK", "application/json; charset=utf-8", Encoding.UTF8.GetBytes(json), method == "HEAD", false, null);
+                        string transportHdr = "X-Monitor-Transport: " + DetectClientTransport(client) + "\r\n";
+                        SendResponse(stream, "200 OK", "application/json; charset=utf-8", Encoding.UTF8.GetBytes(json), method == "HEAD", false, transportHdr);
                     }
                     else if (path == "/api/audio")
                     {
@@ -516,7 +517,8 @@ namespace PcMonitor
                     }
                     else if (path == "/api/audio/stream")
                     {
-                        StreamAudioSse(client, stream);
+                        bool ecoSse = GetQueryParam(query, "eco") == "1";
+                        StreamAudioSse(client, stream, ecoSse);
                         return;
                     }
                     else if (path == "/api/media/thumb")
@@ -648,7 +650,7 @@ namespace PcMonitor
             stream.Flush();
         }
 
-        static void StreamAudioSse(TcpClient client, NetworkStream stream)
+        static void StreamAudioSse(TcpClient client, NetworkStream stream, bool ecoMode)
         {
             int cur = Interlocked.Increment(ref _activeSseClients);
             try
@@ -671,24 +673,34 @@ namespace PcMonitor
                 stream.Flush();
 
                 string lastSent = "";
-                int idleHeartbeats = 0;
+                int idleTicks = 0;
+                int activeSleepMs = ecoMode ? 90 : 50;
                 while (_running && client.Connected)
                 {
                     string json;
                     lock (_audioLock) { json = _latestAudioJson; }
-                    if (json != lastSent || idleHeartbeats >= 15)
+                    if (json != lastSent)
                     {
                         lastSent = json;
-                        idleHeartbeats = 0;
+                        idleTicks = 0;
                         byte[] payload = Encoding.UTF8.GetBytes("data: " + json + "\n\n");
                         stream.Write(payload, 0, payload.Length);
                         stream.Flush();
+                        Thread.Sleep(activeSleepMs);
                     }
                     else
                     {
-                        idleHeartbeats++;
+                        // Audio is unchanged/silent: let the iPad network stack & CPU sleep!
+                        idleTicks++;
+                        if (idleTicks >= 130) // ~18s lightweight TCP keepalive comment (4 bytes)
+                        {
+                            idleTicks = 0;
+                            byte[] ping = Encoding.ASCII.GetBytes(":\n\n");
+                            stream.Write(ping, 0, ping.Length);
+                            stream.Flush();
+                        }
+                        Thread.Sleep(140);
                     }
-                    Thread.Sleep(50);
                 }
             }
             catch
@@ -1766,9 +1778,42 @@ namespace PcMonitor
             return "CPU (" + Environment.ProcessorCount + " threads)";
         }
 
-        static List<string> GetLocalIPv4Addresses()
+        class EndpointEntry
         {
-            List<string> ips = new List<string>();
+            public string Ip;
+            public string Kind;
+            public string AdapterName;
+            public bool IsUsb;
+        }
+
+        static bool IsUsbAdapterText(string name, string desc, string ip)
+        {
+            string combined = ((name ?? "") + " " + (desc ?? "")).ToLowerInvariant();
+            if (combined.IndexOf("apple mobile", StringComparison.Ordinal) >= 0 ||
+                combined.IndexOf("iphone", StringComparison.Ordinal) >= 0 ||
+                combined.IndexOf("ipad", StringComparison.Ordinal) >= 0 ||
+                combined.IndexOf("rndis", StringComparison.Ordinal) >= 0 ||
+                combined.IndexOf("remote ndis", StringComparison.Ordinal) >= 0 ||
+                combined.IndexOf("usb", StringComparison.Ordinal) >= 0 ||
+                combined.IndexOf("cdc", StringComparison.Ordinal) >= 0 ||
+                combined.IndexOf("ncm", StringComparison.Ordinal) >= 0)
+            {
+                return true;
+            }
+            if (!string.IsNullOrEmpty(ip) && ip.StartsWith("172.20.10.", StringComparison.Ordinal))
+            {
+                return true;
+            }
+            return false;
+        }
+
+        static List<EndpointEntry> GetLocalEndpoints(bool refreshUsbSet)
+        {
+            List<EndpointEntry> usbList = new List<EndpointEntry>();
+            List<EndpointEntry> otherList = new List<EndpointEntry>();
+            HashSet<string> seenIps = new HashSet<string>();
+            HashSet<string> newUsbIps = new HashSet<string>();
+
             try
             {
                 NetworkInterface[] nics = NetworkInterface.GetAllNetworkInterfaces();
@@ -1781,16 +1826,107 @@ namespace PcMonitor
                     for (int j = 0; j < props.UnicastAddresses.Count; j++)
                     {
                         UnicastIPAddressInformation addr = props.UnicastAddresses[j];
-                        if (addr.Address.AddressFamily == AddressFamily.InterNetwork)
+                        if (addr.Address.AddressFamily != AddressFamily.InterNetwork) continue;
+                        string ipStr = addr.Address.ToString();
+                        if (seenIps.Contains(ipStr)) continue;
+
+                        bool isUsb = IsUsbAdapterText(nic.Name, nic.Description, ipStr);
+                        bool isLinkLocal = ipStr.StartsWith("169.254.", StringComparison.Ordinal);
+
+                        // Keep link-local 169.254.x.x ONLY for USB or direct wired Ethernet adapters
+                        if (isLinkLocal && !isUsb && nic.NetworkInterfaceType != NetworkInterfaceType.Ethernet)
+                            continue;
+
+                        seenIps.Add(ipStr);
+                        EndpointEntry ep = new EndpointEntry();
+                        ep.Ip = ipStr;
+                        ep.IsUsb = isUsb;
+                        ep.AdapterName = string.IsNullOrEmpty(nic.Description) ? nic.Name : nic.Description;
+
+                        if (isUsb)
                         {
-                            string ipStr = addr.Address.ToString();
-                            if (!ipStr.StartsWith("169.254.") && !ips.Contains(ipStr)) ips.Add(ipStr);
+                            ep.Kind = "USB Cable";
+                            newUsbIps.Add(ipStr);
+                            usbList.Add(ep);
+                        }
+                        else if (ipStr.StartsWith("192.168.137.", StringComparison.Ordinal))
+                        {
+                            ep.Kind = "Hotspot PC";
+                            otherList.Add(ep);
+                        }
+                        else if (nic.NetworkInterfaceType == NetworkInterfaceType.Ethernet)
+                        {
+                            ep.Kind = isLinkLocal ? "Cable Directo" : "Ethernet LAN";
+                            otherList.Add(ep);
+                        }
+                        else
+                        {
+                            ep.Kind = "Wi-Fi";
+                            otherList.Add(ep);
                         }
                     }
                 }
             }
             catch { }
-            return ips;
+
+            if (refreshUsbSet)
+            {
+                lock (_usbLock) { _usbIps = newUsbIps; }
+            }
+
+            usbList.AddRange(otherList);
+            return usbList;
+        }
+
+        static string DetectClientTransport(TcpClient client)
+        {
+            try
+            {
+                IPEndPoint localEp = client.Client.LocalEndPoint as IPEndPoint;
+                if (localEp != null && localEp.Address != null)
+                {
+                    if (IPAddress.IsLoopback(localEp.Address)) return "USB-Local";
+                    string localIp = localEp.Address.ToString();
+                    if (localIp.StartsWith("172.20.10.", StringComparison.Ordinal)) return "USB";
+                    lock (_usbLock)
+                    {
+                        if (_usbIps.Contains(localIp)) return "USB";
+                    }
+                }
+            }
+            catch { }
+            return "LAN";
+        }
+
+        static void UsbWatcherLoop()
+        {
+            HashSet<string> announcedUsb = new HashSet<string>();
+            lock (_usbLock)
+            {
+                foreach (string ip in _usbIps) announcedUsb.Add(ip);
+            }
+
+            while (_running)
+            {
+                Thread.Sleep(3000);
+                try
+                {
+                    List<EndpointEntry> current = GetLocalEndpoints(true);
+                    for (int i = 0; i < current.Count; i++)
+                    {
+                        EndpointEntry ep = current[i];
+                        if (ep.IsUsb && !announcedUsb.Contains(ep.Ip))
+                        {
+                            announcedUsb.Add(ep.Ip);
+                            Console.WriteLine("");
+                            Console.WriteLine("  [USB DETECTADO] " + ep.AdapterName);
+                            Console.WriteLine("  -> Abre por cable en tu iPad: http://" + ep.Ip + ":" + _serverPort + "/");
+                            Console.WriteLine("");
+                        }
+                    }
+                }
+                catch { }
+            }
         }
 
         static string BuildMetricsJson(

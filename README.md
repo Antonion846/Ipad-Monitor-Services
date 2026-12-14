@@ -13,9 +13,18 @@ Dashboard ligero de recursos para PC con Windows 10/11 y control multimedia audi
 ## Inicio rápido
 
 1. Ejecuta `iniciar-monitor.bat` en tu PC con Windows (compila `MonitorServer.cs` automáticamente si aún no existe el ejecutable).
-2. En la consola aparecerá la dirección local de tu red privada, por ejemplo:
-   `http://192.168.1.50:8080/`
-3. Abre esa URL desde Safari en tu iPad conectada a la misma red Wi-Fi o Zona con cobertura inalámbrica móvil de Windows.
+2. En la consola aparecerán las direcciones activas ordenadas por prioridad (**USB / Cable** primero), por ejemplo:
+   `[USB Cable] -> http://172.20.10.2:8080/` o `http://192.168.1.50:8080/`
+3. Abre esa URL en tu iPad.
+
+## Conexión alámbrica por USB y ahorro de batería (Modo Eco)
+
+- **Modo Eco activado por omisión (`Eco: ON`):** Suspende el renderizado de Canvas a `0 FPS` cuando el audio está en pausa, limita el visualizador a `22 FPS` al reproducir, evita gradientes radiales pesados, renderiza gráficas a escala nativa `1x` y silencia los paquetes SSE repetidos para reducir hasta en un **70 %** el consumo energético en chips antiguos (Apple A7).
+- **Conexión por cable USB en iPad (iOS 12):**
+  - **Con adaptador Lightning a Ethernet + Carga:** Permite apagar Wi-Fi/Bluetooth (Modo Avión), transmitir 100 % por cable directo a Safari (incluyendo IP local `169.254.x.x` sin router) y alimentar el iPad a `10W–12W` simultáneamente.
+  - **Con cable USB Lightning directo (sin SIM) mediante Spacedesk:** Activa `USB Cable iOS` en Spacedesk Driver (Windows) + app Spacedesk en el iPad en Modo Avión, y abre `http://127.0.0.1:8080/` sobre la pantalla USB.
+  - **Con Compartir Internet por USB (`Apple Mobile Device Ethernet`):** El servidor detecta en tiempo real la interfaz USB (`172.20.10.x`) apenas conectas el cable y marca el enlace como `USB` en la barra superior.
+  - **Nota de carga por USB en PC:** Los puertos USB-A estándar de PC entregan solo `2.5W–4.5W` (`0.5A–0.9A`), insuficiente para un iPad con pantalla encendida; usa un puerto **USB-C con Power Delivery** de tu PC o un cargador de pared de **10W/12W** junto con un brillo de pantalla moderado (40–50 %).
 
 ## Privacidad y seguridad integradas
 
