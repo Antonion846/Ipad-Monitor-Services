@@ -461,40 +461,51 @@
       flex-shrink: 0;
     }
     .ctrl-btn {
-      border: 1px solid #263852;
-      background-color: #141f30;
+      -webkit-appearance: none;
+      appearance: none;
+      position: relative;
+      border: 1px solid #2a3f5d;
+      background-color: #142033;
       color: #e6edf7;
-      width: 38px;
-      height: 34px;
-      border-radius: 9px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
       cursor: pointer;
-      margin-right: 6px;
+      margin-right: 9px;
       padding: 0;
-      display: -webkit-flex;
-      display: flex;
-      -webkit-align-items: center;
-      align-items: center;
-      -webkit-justify-content: center;
-      justify-content: center;
+      line-height: 1;
+      -webkit-flex-shrink: 0;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
     }
     .ctrl-btn svg {
-      width: 17px;
-      height: 17px;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      -webkit-transform: translate(-50%, -50%);
+      transform: translate(-50%, -50%);
+      width: 21px;
+      height: 21px;
       fill: currentColor;
       display: block;
+      pointer-events: none;
     }
     .ctrl-btn.primary {
-      width: 46px;
+      width: 54px;
+      height: 54px;
       background-color: #e11d48;
-      border-color: #fb7185;
+      border: 2px solid rgba(255, 255, 255, 0.28);
       color: #ffffff;
+      box-shadow: 0 4px 16px rgba(225, 29, 72, 0.45);
     }
     .ctrl-btn.primary svg {
-      width: 18px;
-      height: 18px;
+      width: 25px;
+      height: 25px;
     }
     .ctrl-btn:active {
-      opacity: 0.72;
+      opacity: 0.75;
+      -webkit-transform: scale(0.94);
+      transform: scale(0.94);
     }
 
     .vol-box {
@@ -508,29 +519,34 @@
       margin-left: 6px;
     }
     .mute-btn {
-      border: 1px solid #263852;
-      background-color: #141f30;
+      -webkit-appearance: none;
+      appearance: none;
+      position: relative;
+      border: 1px solid #2a3f5d;
+      background-color: #142033;
       color: #38bdf8;
-      height: 34px;
-      width: 38px;
-      border-radius: 9px;
+      height: 42px;
+      width: 42px;
+      border-radius: 50%;
       cursor: pointer;
-      margin-right: 8px;
+      margin-right: 10px;
       padding: 0;
+      line-height: 1;
       -webkit-flex-shrink: 0;
       flex-shrink: 0;
-      display: -webkit-flex;
-      display: flex;
-      -webkit-align-items: center;
-      align-items: center;
-      -webkit-justify-content: center;
-      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
     }
     .mute-btn svg {
-      width: 17px;
-      height: 17px;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      -webkit-transform: translate(-50%, -50%);
+      transform: translate(-50%, -50%);
+      width: 20px;
+      height: 20px;
       fill: currentColor;
       display: block;
+      pointer-events: none;
     }
     .mute-btn.muted {
       color: #fb7185;
@@ -644,10 +660,33 @@
       display: flex;
       -webkit-align-items: center;
       align-items: center;
-      background-color: rgba(10, 15, 25, 0.84);
-      border: 1px solid rgba(46, 66, 97, 0.65);
+      -webkit-flex-wrap: wrap;
+      flex-wrap: wrap;
+      -webkit-justify-content: center;
+      justify-content: center;
+      background-color: rgba(10, 15, 25, 0.86);
+      border: 1px solid rgba(46, 66, 97, 0.68);
       border-radius: 999px;
       padding: 4px 10px;
+      max-width: 96%;
+    }
+    .fs-viz-nav {
+      -webkit-appearance: none;
+      appearance: none;
+      position: relative;
+      border: 1px solid #2b4263;
+      background-color: #162438;
+      color: #93c5fd;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 22px;
+      text-align: center;
+      padding: 0;
+      cursor: pointer;
+      margin-right: 4px;
     }
     .fs-viz-pill {
       border: 1px solid #2b4263;
@@ -658,14 +697,14 @@
       padding: 4px 10px;
       border-radius: 999px;
       cursor: pointer;
-      margin-right: 8px;
+      margin-right: 4px;
     }
     .fs-swatch {
-      width: 20px;
-      height: 20px;
+      width: 18px;
+      height: 18px;
       border-radius: 50%;
-      border: 2px solid rgba(255,255,255,0.25);
-      margin: 0 3px;
+      border: 2px solid rgba(255,255,255,0.28);
+      margin: 2px 2.5px;
       cursor: pointer;
       padding: 0;
     }
@@ -829,11 +868,12 @@
       border: 0;
       background: transparent;
       color: #8fa3bf;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
-      padding: 6px 12px;
+      padding: 6px 9px;
       border-radius: 9px;
       cursor: pointer;
+      white-space: nowrap;
     }
     .fs-scene-btn.active {
       background-color: #1f334f;
@@ -1244,42 +1284,64 @@
       justify-content: center;
     }
     .fs-tbtn {
-      border: 1px solid rgba(56, 78, 112, 0.65);
-      background-color: rgba(18, 27, 43, 0.88);
+      -webkit-appearance: none;
+      appearance: none;
+      position: relative;
+      border: 1px solid rgba(71, 98, 138, 0.72);
+      background-color: rgba(18, 27, 43, 0.90);
       color: #e2e8f0;
-      width: 46px;
-      height: 44px;
-      border-radius: 13px;
-      margin: 0 6px;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      margin: 0 7px;
       padding: 0;
       cursor: pointer;
       font-size: 12px;
       font-weight: 800;
-      display: -webkit-flex;
-      display: flex;
-      -webkit-align-items: center;
-      align-items: center;
-      -webkit-justify-content: center;
-      justify-content: center;
+      line-height: 52px;
+      text-align: center;
+      -webkit-flex-shrink: 0;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
     }
     .fs-tbtn svg {
-      width: 22px;
-      height: 22px;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      -webkit-transform: translate(-50%, -50%);
+      transform: translate(-50%, -50%);
+      width: 25px;
+      height: 25px;
       fill: currentColor;
       display: block;
+      pointer-events: none;
     }
     .fs-tbtn.play {
-      width: 62px;
-      height: 56px;
-      border-radius: 18px;
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      margin: 0 10px;
       background-color: #e11d48;
-      border-color: #fda4af;
+      border: 2px solid rgba(255, 255, 255, 0.35);
       color: #ffffff;
-      box-shadow: 0 6px 24px rgba(225, 29, 72, 0.45);
+      box-shadow: 0 8px 28px rgba(225, 29, 72, 0.52);
     }
     .fs-tbtn.play svg {
-      width: 26px;
-      height: 26px;
+      width: 33px;
+      height: 33px;
+    }
+    .fs-tbtn:active {
+      opacity: 0.78;
+      -webkit-transform: scale(0.94);
+      transform: scale(0.94);
+    }
+    #fsMuteBtn {
+      width: 46px;
+      height: 46px;
+    }
+    #fsMuteBtn svg {
+      width: 22px;
+      height: 22px;
     }
     .fs-toast {
       position: absolute;
@@ -1694,18 +1756,18 @@
         <div class="media-controls-row">
           <div class="play-btns">
             <button class="ctrl-btn" onclick="sendMediaCmd('prev')" title="Anterior">
-              <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+              <svg viewBox="0 0 24 24"><path d="M6 6h2.2v12H6V6zm3.4 6L18 18V6l-8.6 6z"/></svg>
             </button>
             <button id="playPauseBtn" class="ctrl-btn primary" onclick="sendMediaCmd('playpause')" title="Reproducir / Pausar">
-              <svg id="playPauseIcon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              <svg id="playPauseIcon" viewBox="0 0 24 24"><path d="M8.4 5.4v13.2L19.6 12z"/></svg>
             </button>
             <button class="ctrl-btn" onclick="sendMediaCmd('next')" title="Siguiente">
-              <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+              <svg viewBox="0 0 24 24"><path d="M6 18l8.6-6L6 6v12zm9.8-12v12H18V6h-2.2z"/></svg>
             </button>
           </div>
           <div class="vol-box">
             <button id="muteBtn" class="mute-btn" onclick="toggleMute()" title="Silenciar">
-              <svg id="muteIcon" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
+              <svg id="muteIcon" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
             </button>
             <input id="volSlider" class="vol-slider" type="range" min="0" max="100" value="50">
             <span id="volPct" class="vol-pct">50%</span>
@@ -1900,6 +1962,8 @@
         <button class="fs-scene-btn" data-scene="2" onclick="setFsScene(2)">&#127899; V&uacute;metro</button>
         <button class="fs-scene-btn" data-scene="3" onclick="setFsScene(3)">&#127908; Letras</button>
         <button class="fs-scene-btn" data-scene="4" onclick="setFsScene(4)">&#10024; Visual</button>
+        <button class="fs-scene-btn" data-scene="5" onclick="setFsScene(5)">&#128300; T&uacute;nel</button>
+        <button class="fs-scene-btn" data-scene="6" onclick="setFsScene(6)">&#127760; Esfera</button>
       </div>
 
       <div class="fs-hud-group">
@@ -1911,7 +1975,9 @@
     <!-- Visualization Type & Color Swatch Picker Bar -->
     <div class="fs-style-bar">
       <div class="fs-style-inner">
+        <button class="fs-viz-nav" onclick="prevAudioViz()" title="Visualizaci&oacute;n anterior">&#9664;</button>
         <button id="fsVizTypeBtn" class="fs-viz-pill" onclick="toggleAudioViz()">Estilo: LED</button>
+        <button class="fs-viz-nav" onclick="toggleAudioViz()" title="Siguiente visualizaci&oacute;n" style="margin-right:8px;">&#9654;</button>
         <button class="fs-swatch active" data-theme="0" onclick="setColorTheme(0)" title="Auto (Portada)" style="background:linear-gradient(135deg,#f43f5e,#38bdf8);"></button>
         <button class="fs-swatch" data-theme="1" onclick="setColorTheme(1)" title="Ne&oacute;n Cyberpunk" style="background:linear-gradient(135deg,#f43f5e,#06b6d4);"></button>
         <button class="fs-swatch" data-theme="2" onclick="setColorTheme(2)" title="Matrix Esmeralda" style="background:linear-gradient(135deg,#10b981,#a3e635);"></button>
@@ -1919,6 +1985,13 @@
         <button class="fs-swatch" data-theme="4" onclick="setColorTheme(4)" title="Hielo Oc&eacute;ano" style="background:linear-gradient(135deg,#2563eb,#2dd4bf);"></button>
         <button class="fs-swatch" data-theme="5" onclick="setColorTheme(5)" title="Synthwave Violeta" style="background:linear-gradient(135deg,#ec4899,#8b5cf6);"></button>
         <button class="fs-swatch" data-theme="6" onclick="setColorTheme(6)" title="Oro Cl&aacute;sico" style="background:linear-gradient(135deg,#eab308,#d97706);"></button>
+        <button class="fs-swatch" data-theme="7" onclick="setColorTheme(7)" title="Aurora Boreal" style="background:linear-gradient(135deg,#2dd4bf,#a855f7);"></button>
+        <button class="fs-swatch" data-theme="8" onclick="setColorTheme(8)" title="Lava Volc&aacute;nica" style="background:linear-gradient(135deg,#ff1e56,#ffac41);"></button>
+        <button class="fs-swatch" data-theme="9" onclick="setColorTheme(9)" title="&Aacute;rtico Glaciar" style="background:linear-gradient(135deg,#67e8f9,#6366f1);"></button>
+        <button class="fs-swatch" data-theme="10" onclick="setColorTheme(10)" title="T&oacute;xico &Aacute;cido" style="background:linear-gradient(135deg,#a3e635,#9333ea);"></button>
+        <button class="fs-swatch" data-theme="11" onclick="setColorTheme(11)" title="Cereza Sakura" style="background:linear-gradient(135deg,#fb7185,#f472b6);"></button>
+        <button class="fs-swatch" data-theme="12" onclick="setColorTheme(12)" title="Cobre Vintage" style="background:linear-gradient(135deg,#fb923c,#9a3412);"></button>
+        <button class="fs-swatch" data-theme="13" onclick="setColorTheme(13)" title="Arco&iacute;ris Camale&oacute;n" style="background:linear-gradient(135deg,#ef4444,#eab308,#22c55e,#38bdf8,#a855f7);"></button>
       </div>
     </div>
 
@@ -1990,20 +2063,20 @@
         <div class="fs-transport">
           <button class="fs-tbtn" onclick="seekRelative(-10)" title="-10s">-10s</button>
           <button class="fs-tbtn" onclick="sendMediaCmd('prev')" title="Anterior">
-            <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M6 6h2.2v12H6V6zm3.4 6L18 18V6l-8.6 6z"/></svg>
           </button>
           <button id="fsPlayBtn" class="fs-tbtn play" onclick="sendMediaCmd('playpause')" title="Play / Pausa">
-            <svg id="fsPlayIcon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            <svg id="fsPlayIcon" viewBox="0 0 24 24"><path d="M8.4 5.4v13.2L19.6 12z"/></svg>
           </button>
           <button class="fs-tbtn" onclick="sendMediaCmd('next')" title="Siguiente">
-            <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M6 18l8.6-6L6 6v12zm9.8-12v12H18V6h-2.2z"/></svg>
           </button>
           <button class="fs-tbtn" onclick="seekRelative(10)" title="+10s">+10s</button>
         </div>
 
         <div class="fs-deck-side right">
           <button id="fsMuteBtn" class="mute-btn" onclick="toggleMute()" title="Silenciar">
-            <svg id="fsMuteIcon" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
+            <svg id="fsMuteIcon" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
           </button>
           <input id="fsVolSlider" class="vol-slider" type="range" min="0" max="100" value="50" style="max-width:135px;">
           <span id="fsVolPct" class="vol-pct">50%</span>
@@ -2039,9 +2112,9 @@
       var topZ = 10;
       var editMode = false;
 
-      var SVG_PLAY = '<path d="M8 5v14l11-7z"/>';
-      var SVG_PAUSE = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>';
-      var SVG_VOL = '<path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/>';
+      var SVG_PLAY = '<path d="M8.4 5.4v13.2L19.6 12z"/>';
+      var SVG_PAUSE = '<path d="M6.5 5.5h3.6v13H6.5v-13zm7.4 0h3.6v13h-3.6v-13z"/>';
+      var SVG_VOL = '<path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>';
       var SVG_MUTE = '<path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>';
 
       var cpuHistory = [];
@@ -2568,15 +2641,43 @@
       var palCss2 = "#38bdf8";
 
       var COLOR_THEMES = [
-        { name: "Portada", c1: null, c2: null, tip: "#fef08a" },
-        { name: "Ne\u00f3n", c1: [244, 63, 94], c2: [6, 182, 212], tip: "#fde047" },
-        { name: "Matrix", c1: [16, 185, 129], c2: [132, 204, 22], tip: "#ecfccb" },
-        { name: "Fuego", c1: [249, 115, 22], c2: [220, 38, 38], tip: "#fef08a" },
-        { name: "Oc\u00e9ano", c1: [56, 189, 248], c2: [37, 99, 235], tip: "#e0f2fe" },
-        { name: "Synth", c1: [236, 72, 153], c2: [139, 92, 246], tip: "#fae8ff" },
-        { name: "Oro", c1: [234, 179, 8], c2: [180, 83, 9], tip: "#fffbeb" }
+        { name: "Portada",       c1: null,            c2: null,            tip: "#fef08a" },
+        { name: "Ne\u00f3n",     c1: [244, 63, 94],   c2: [6, 182, 212],   tip: "#fde047" },
+        { name: "Matrix",        c1: [16, 185, 129],  c2: [132, 204, 22],  tip: "#ecfccb" },
+        { name: "Fuego",         c1: [249, 115, 22],  c2: [220, 38, 38],   tip: "#fef08a" },
+        { name: "Oc\u00e9ano",   c1: [56, 189, 248],  c2: [37, 99, 235],   tip: "#e0f2fe" },
+        { name: "Synth",         c1: [236, 72, 153],  c2: [139, 92, 246],  tip: "#fae8ff" },
+        { name: "Oro",           c1: [234, 179, 8],   c2: [180, 83, 9],    tip: "#fffbeb" },
+        { name: "Aurora",        c1: [45, 212, 191],  c2: [168, 85, 247],  tip: "#ccfbf1" },
+        { name: "Lava",          c1: [255, 30, 86],   c2: [255, 172, 65],  tip: "#fff1e6" },
+        { name: "\u00c1rtico",   c1: [103, 232, 249], c2: [99, 102, 241],  tip: "#ffffff" },
+        { name: "T\u00f3xico",   c1: [163, 230, 53],  c2: [147, 51, 234],  tip: "#fef08a" },
+        { name: "Cereza",        c1: [251, 113, 133], c2: [244, 114, 182], tip: "#ffe4e6" },
+        { name: "Cobre",         c1: [251, 146, 60],  c2: [154, 52, 18],   tip: "#fed7aa" },
+        { name: "Arco\u00edris", c1: [244, 63, 94],   c2: [56, 189, 248],  tip: "#ffffff", rainbow: true }
       ];
       var colorThemeIdx = 0;
+      var rainbowHue = 0;
+      var rainbowTick = 0;
+
+      function hslToRgbArr(hDeg, s, l) {
+        var h = ((hDeg % 360) + 360) % 360 / 360;
+        var q = l < 0.5 ? l * (1 + s) : (l + s - l * s);
+        var p = 2 * l - q;
+        function hue2rgb(t) {
+          if (t < 0) t += 1;
+          if (t > 1) t -= 1;
+          if (t < 1 / 6) return p + (q - p) * 6 * t;
+          if (t < 1 / 2) return q;
+          if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+          return p;
+        }
+        return [
+          Math.round(hue2rgb(h + 1 / 3) * 255),
+          Math.round(hue2rgb(h) * 255),
+          Math.round(hue2rgb(h - 1 / 3) * 255)
+        ];
+      }
 
       function rgbStr(arr, alpha) {
         if (alpha !== undefined) {
@@ -3290,14 +3391,30 @@
         fetchMetrics();
       };
 
-      // ===== Multi-Mode Audio-Reactive Visualizer & Color Engine (Zero Rectangles!) =====
-      // vizMode: 0=LED, 1=Pilares, 2=Espejo, 3=Ondas, 4=Montañas, 5=Radial, 6=OFF
+      // ===== Multi-Mode Audio-Reactive Visualizer & Color Engine (12 Modes + OFF, Zero Rectangles!) =====
+      // vizMode: 0=LED, 1=Pilares, 2=Espejo, 3=Ondas, 4=Montañas, 5=Radial, 6=ADN, 7=Órbita, 8=Plasma, 9=Matriz, 10=Láser, 11=Prisma, 12=OFF
       var vizMode = 0;
-      var VIZ_NAMES = ["LED", "Pilares", "Espejo", "Ondas", "Monta\u00f1as", "Radial", "OFF"];
+      var VIZ_OFF_IDX = 12;
+      var VIZ_NAMES = [
+        "LED",
+        "Pilares",
+        "Espejo",
+        "Ondas",
+        "Monta\u00f1as",
+        "Radial",
+        "ADN",
+        "\u00d3rbita",
+        "Plasma",
+        "Matriz",
+        "L\u00e1ser",
+        "Prisma",
+        "OFF"
+      ];
       var targetBands = [];
       var displayBands = [];
       var peakCaps = [];
       var sparks = [];
+      var matrixDrops = [];
       var targetBass = 0;
       var targetMid = 0;
       var targetHigh = 0;
@@ -3322,6 +3439,9 @@
       }
       for (i = 0; i < 24; i++) {
         sparks.push({ x: Math.random(), y: Math.random(), vy: 0.008 + Math.random() * 0.015, r: 1.5 + Math.random() * 2 });
+      }
+      for (i = 0; i < 32; i++) {
+        matrixDrops.push({ y: Math.random(), spd: 0.010 + Math.random() * 0.016, tail: 4 + Math.floor(Math.random() * 5) });
       }
 
       function loadVizPrefs() {
@@ -3391,10 +3511,10 @@
         var lbl = VIZ_NAMES[vizMode] || "LED";
         if (btn) {
           btn.textContent = "Viz: " + lbl;
-          btn.className = vizMode < 6 ? "btn-mini on" : "btn-mini";
+          btn.className = vizMode < VIZ_OFF_IDX ? "btn-mini on" : "btn-mini";
         }
         if (fsBtn) {
-          fsBtn.textContent = "Estilo: " + (vizMode === 6 ? "LED" : lbl);
+          fsBtn.textContent = "Estilo: " + (vizMode === VIZ_OFF_IDX ? "LED" : lbl);
         }
       }
 
@@ -3413,10 +3533,24 @@
         window.setColorTheme((colorThemeIdx + 1) % COLOR_THEMES.length);
       };
 
+      window.prevAudioViz = function () {
+        if (window.__fsOpen) {
+          vizMode = (vizMode >= VIZ_OFF_IDX ? 0 : vizMode);
+          vizMode = (vizMode - 1 + VIZ_OFF_IDX) % VIZ_OFF_IDX;
+          wakeZenHud();
+          showFsToast("Visualizaci\u00f3n: " + VIZ_NAMES[vizMode]);
+        } else {
+          vizMode = (vizMode - 1 + VIZ_NAMES.length) % VIZ_NAMES.length;
+        }
+        saveVizPrefs();
+        syncVizLabels();
+        wakeAudioLoop();
+      };
+
       window.toggleAudioViz = function () {
         if (window.__fsOpen) {
-          // In Full-Screen cycle 0..5 (skip OFF so full-screen always stays alive)
-          vizMode = (vizMode + 1) % 6;
+          // In Full-Screen cycle 0..(VIZ_OFF_IDX-1), skip OFF so full-screen stays alive
+          vizMode = ((vizMode >= VIZ_OFF_IDX ? -1 : vizMode) + 1) % VIZ_OFF_IDX;
           wakeZenHud();
           showFsToast("Visualizaci\u00f3n: " + VIZ_NAMES[vizMode]);
         } else {
@@ -3424,7 +3558,7 @@
         }
         saveVizPrefs();
         syncVizLabels();
-        if (vizMode === 6 && !window.__fsOpen) {
+        if (vizMode === VIZ_OFF_IDX && !window.__fsOpen) {
           for (var b = 0; b < 16; b++) targetBands[b] = 0;
           targetBass = 0; targetMid = 0; targetHigh = 0; targetFlux = 0;
         }
@@ -3436,7 +3570,7 @@
 
       function ingestAudioPacket(a) {
         if (!a) return;
-        if (vizMode === 6 && !window.__fsOpen) return;
+        if (vizMode === VIZ_OFF_IDX && !window.__fsOpen) return;
         audioActive = !!a.active;
         targetBass = Number(a.bass) || 0;
         targetMid = Number(a.mid) || 0;
@@ -3482,7 +3616,7 @@
 
       function pollAudioFallback() {
         var mediaSt = layoutState["w-media"];
-        if ((vizMode === 6 && !window.__fsOpen) || audioInFlight || (mediaSt && !mediaSt.visible && !window.__fsOpen)) return;
+        if ((vizMode === VIZ_OFF_IDX && !window.__fsOpen) || audioInFlight || (mediaSt && !mediaSt.visible && !window.__fsOpen)) return;
         audioInFlight = true;
         var xhr = new XMLHttpRequest();
         xhr.open("GET", "/api/audio?t=" + new Date().getTime(), true);
@@ -3519,6 +3653,21 @@
           a: Math.random() * Math.PI * 2,
           r: Math.random(),
           s: 0.4 + Math.random() * 0.9
+        });
+      }
+
+      var tunnelZ = 0;
+      var spherePts = [];
+      var goldenAng = Math.PI * (3 - Math.sqrt(5));
+      for (i = 0; i < 88; i++) {
+        var sySphere = 1 - (i / 87) * 2;
+        var srSphere = Math.sqrt(Math.max(0, 1 - sySphere * sySphere));
+        var thSphere = goldenAng * i;
+        spherePts.push({
+          x: Math.cos(thSphere) * srSphere,
+          y: sySphere,
+          z: Math.sin(thSphere) * srSphere,
+          bandPos: Math.abs(sySphere)
         });
       }
 
@@ -3565,7 +3714,7 @@
         }
         document.getElementById("fsVinylStage").style.display = (idx === 0) ? "-webkit-flex" : "none";
         if (idx === 0) document.getElementById("fsVinylStage").style.display = "flex";
-        document.getElementById("fsFloatingMeta").style.display = (idx === 1 || idx === 2 || idx === 4) ? "block" : "none";
+        document.getElementById("fsFloatingMeta").style.display = (idx === 1 || idx === 2 || idx === 4 || idx === 5 || idx === 6) ? "block" : "none";
         document.getElementById("fsLyricsStage").className = (idx === 3) ? "fs-lyrics-stage show" : "fs-lyrics-stage";
         if (idx === 3) {
           activeLyricIdx = -1;
@@ -3733,7 +3882,7 @@
       }
 
       function renderCustomVisualizer(ctx, x0, y0, w, h, active, mode, gradFill) {
-        var m = (mode === 6) ? 0 : mode;
+        var m = (mode === VIZ_OFF_IDX) ? 0 : mode;
         var bNorm = active ? Math.min(1, smoothBass / 85) : 0.06;
 
         // 0: BARRAS LED (Segmented discrete LED blocks + peak caps, NO rectangles!)
@@ -3966,6 +4115,271 @@
           }
           ctx.lineCap = "butt";
         }
+
+        // 6: ADN (3D Rotating Double Helix + Glowing Audio Base-Pair Rungs)
+        else if (m === 6) {
+          var midY6 = y0 + h * 0.5;
+          var nodes6 = w > 520 ? 32 : 22;
+          var stepX6 = w / (nodes6 + 1);
+          var maxAmp6 = h * 0.40;
+
+          for (var n6 = 0; n6 < nodes6; n6++) {
+            var nx6 = n6 / (nodes6 - 1);
+            var band6 = active ? sampleBandAt(nx6) : (16 + Math.sin(phase + n6 * 0.3) * 6);
+            var localAmp = maxAmp6 * (0.28 + (band6 / 100) * 0.72) * (1 + beatPulse * 0.14);
+            var ang6 = phase * 1.85 + n6 * 0.34;
+            var s6 = Math.sin(ang6);
+            var c6 = Math.cos(ang6);
+            var px6 = x0 + (n6 + 1) * stepX6;
+            var yA = midY6 + s6 * localAmp;
+            var yB = midY6 - s6 * localAmp;
+
+            // Connecting base-pair rung
+            ctx.beginPath();
+            ctx.moveTo(px6, yA);
+            ctx.lineTo(px6, yB);
+            ctx.strokeStyle = rgbStr(n6 % 2 === 0 ? pal1 : pal2, (0.22 + (band6 / 100) * 0.45).toFixed(2));
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+
+            var rA = (w > 520 ? 4.2 : 3.0) + c6 * 1.4 + beatPulse * 1.2;
+            var rB = (w > 520 ? 4.2 : 3.0) - c6 * 1.4 + beatPulse * 1.2;
+            if (c6 >= 0) {
+              ctx.beginPath();
+              ctx.arc(px6, yB, Math.max(1.6, rB), 0, Math.PI * 2);
+              ctx.fillStyle = rgbStr(pal2, 0.55);
+              ctx.fill();
+
+              ctx.beginPath();
+              ctx.arc(px6, yA, Math.max(2.0, rA), 0, Math.PI * 2);
+              ctx.fillStyle = band6 > 78 ? palTip : palCss1;
+              ctx.fill();
+            } else {
+              ctx.beginPath();
+              ctx.arc(px6, yA, Math.max(1.6, rA), 0, Math.PI * 2);
+              ctx.fillStyle = rgbStr(pal1, 0.55);
+              ctx.fill();
+
+              ctx.beginPath();
+              ctx.arc(px6, yB, Math.max(2.0, rB), 0, Math.PI * 2);
+              ctx.fillStyle = band6 > 78 ? palTip : palCss2;
+              ctx.fill();
+            }
+          }
+        }
+
+        // 7: ÓRBITA (Concentric Planetary Audio Rings + Orbiting Satellites)
+        else if (m === 7) {
+          var ocx = x0 + w * 0.5;
+          var ocy = y0 + h * 0.5;
+          var minO = Math.min(w, h);
+          var stretchX = w > h * 1.8 ? 1.55 : 1.18;
+          var coreOrb = minO * (0.09 + bNorm * 0.05 + beatPulse * 0.04);
+
+          ctx.beginPath();
+          ctx.arc(ocx, ocy, coreOrb, 0, Math.PI * 2);
+          ctx.fillStyle = beatPulse > 0.25 ? palTip : palCss1;
+          ctx.fill();
+
+          var ringBands = [
+            active ? smoothBass : 14,
+            active ? sampleBandAt(0.32) : 12,
+            active ? smoothMid : 10,
+            active ? smoothHigh : 10
+          ];
+
+          for (var orIdx = 0; orIdx < 4; orIdx++) {
+            var eVal = ringBands[orIdx];
+            var baseRad = minO * (0.17 + orIdx * 0.082) * (1 + (eVal / 100) * 0.14 + beatPulse * 0.06);
+            var rxO = baseRad * stretchX;
+            var ryO = baseRad * 0.86;
+            var dirO = (orIdx % 2 === 0 ? 1 : -1);
+            var satAng = phase * (1.1 + orIdx * 0.35) * dirO + orIdx * 1.4;
+
+            // Elliptical orbit track
+            ctx.beginPath();
+            for (var oa = 0; oa <= 36; oa++) {
+              var thO = (oa / 36) * Math.PI * 2;
+              var oxP = ocx + Math.cos(thO) * rxO;
+              var oyP = ocy + Math.sin(thO) * ryO;
+              if (oa === 0) ctx.moveTo(oxP, oyP);
+              else ctx.lineTo(oxP, oyP);
+            }
+            ctx.closePath();
+            ctx.strokeStyle = rgbStr(orIdx % 2 === 0 ? pal1 : pal2, (0.24 + (eVal / 100) * 0.45).toFixed(2));
+            ctx.lineWidth = 1.6 + (eVal / 100) * 1.6;
+            ctx.stroke();
+
+            // Glowing luminous comet tail + satellite
+            ctx.beginPath();
+            for (var tr = 0; tr <= 10; tr++) {
+              var tAng = satAng - dirO * (tr * 0.075);
+              var txO = ocx + Math.cos(tAng) * rxO;
+              var tyO = ocy + Math.sin(tAng) * ryO;
+              if (tr === 0) ctx.moveTo(txO, tyO);
+              else ctx.lineTo(txO, tyO);
+            }
+            ctx.strokeStyle = orIdx % 2 === 0 ? palCss1 : palCss2;
+            ctx.lineWidth = 3.2;
+            ctx.lineCap = "round";
+            ctx.stroke();
+            ctx.lineCap = "butt";
+
+            var sxO = ocx + Math.cos(satAng) * rxO;
+            var syO = ocy + Math.sin(satAng) * ryO;
+            ctx.beginPath();
+            ctx.arc(sxO, syO, 3.2 + (eVal / 100) * 3.0, 0, Math.PI * 2);
+            ctx.fillStyle = palTip;
+            ctx.fill();
+          }
+        }
+
+        // 8: PLASMA (Northern Lights / Spectral Fire Curtains + Rising Embers)
+        else if (m === 8) {
+          var baseP8 = y0 + h - 2;
+          var maxHP8 = h - 8;
+
+          for (var sp8 = 0; sp8 < sparks.length; sp8++) {
+            var em = sparks[sp8];
+            em.y -= em.vy * (active ? (1.4 + bNorm * 4.2 + beatPulse * 3.0) : 0.45);
+            if (em.y < 0) { em.y = 1; em.x = Math.random(); }
+            ctx.beginPath();
+            ctx.arc(x0 + em.x * w, y0 + em.y * h, em.r * (0.8 + bNorm * 0.6), 0, Math.PI * 2);
+            ctx.fillStyle = sp8 % 3 === 0 ? palTip : rgbStr(sp8 % 2 === 0 ? pal1 : pal2, 0.72);
+            ctx.fill();
+          }
+
+          var pScales = [0.96, 0.74, 0.48];
+          var pAlphas = [0.28, 0.42, 0.55];
+          for (var pl = 0; pl < 3; pl++) {
+            ctx.beginPath();
+            ctx.moveTo(x0, baseP8);
+            var segs8 = 36;
+            for (var s8 = 0; s8 <= segs8; s8++) {
+              var nx8 = s8 / segs8;
+              var env8 = Math.sin(nx8 * Math.PI);
+              var band8 = active ? sampleBandAt(pl === 1 ? (1 - nx8) : nx8) : 12;
+              var flicker = Math.sin(nx8 * 9 + phase * (2.5 + pl * 0.9)) * 0.14 + Math.cos(nx8 * 15 - phase * 3.4) * 0.08;
+              var hFlame = maxHP8 * pScales[pl] * Math.max(0.06, ((band8 / 100) * 0.85 + flicker) * (0.55 + env8 * 0.55)) * (1 + beatPulse * 0.16);
+              ctx.lineTo(x0 + nx8 * w, Math.max(y0 + 2, baseP8 - hFlame));
+            }
+            ctx.lineTo(x0 + w, baseP8);
+            ctx.closePath();
+            ctx.fillStyle = pl === 2 ? "rgba(254, 240, 138, 0.34)" : rgbStr(pl === 0 ? pal2 : pal1, pAlphas[pl]);
+            ctx.fill();
+            ctx.strokeStyle = pl === 2 ? palTip : (pl === 1 ? palCss1 : palCss2);
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+          }
+        }
+
+        // 9: MATRIZ (Cybernetic Digital Rain Synced to 16 Audio Frequency Bands)
+        else if (m === 9) {
+          var nCols9 = w > 520 ? 32 : 24;
+          var slot9 = w / nCols9;
+          var cellW9 = Math.max(3, Math.floor(slot9 - 3));
+          var cellH9 = h > 130 ? 6 : 4;
+          var stepY9 = cellH9 + 2;
+
+          for (var c9 = 0; c9 < nCols9; c9++) {
+            var drop = matrixDrops[c9 % matrixDrops.length];
+            var nx9 = c9 / (nCols9 - 1);
+            var v9 = active ? sampleBandAt(nx9) : 10;
+            drop.y += drop.spd * (active ? (0.8 + (v9 / 100) * 3.4 + beatPulse * 1.4) : 0.5);
+            if (drop.y > 1.28) drop.y = -0.08;
+
+            var bx9 = x0 + Math.round(c9 * slot9 + (slot9 - cellW9) * 0.5);
+            var headY = y0 + Math.round(drop.y * h);
+            var tailLen = drop.tail + Math.floor((v9 / 100) * 5);
+
+            for (var t9 = 0; t9 < tailLen; t9++) {
+              var segY = headY - t9 * stepY9;
+              if (segY < y0 || segY > y0 + h - cellH9) continue;
+              if (t9 === 0) {
+                ctx.fillStyle = v9 > 55 ? palTip : "#ffffff";
+              } else {
+                var fade9 = Math.max(0.12, 1 - (t9 / tailLen));
+                ctx.fillStyle = rgbStr(t9 < 3 ? pal1 : pal2, (fade9 * 0.88).toFixed(2));
+              }
+              ctx.fillRect(bx9, segY, cellW9, cellH9);
+            }
+          }
+        }
+
+        // 10: LÁSER (Dual Stereo Harmonic CRT Oscilloscope)
+        else if (m === 10) {
+          var midY10 = y0 + h * 0.5;
+          var maxA10 = h * 0.43;
+
+          ctx.beginPath();
+          ctx.moveTo(x0, midY10);
+          ctx.lineTo(x0 + w, midY10);
+          ctx.strokeStyle = rgbStr(pal2, 0.18);
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          var pts10 = w > 520 ? 96 : 64;
+          for (var beam = 0; beam < 2; beam++) {
+            var dir10 = beam === 0 ? 1 : -1;
+            // Outer glow pass + inner crisp laser core pass
+            for (var pass10 = 0; pass10 < 2; pass10++) {
+              ctx.beginPath();
+              for (var p10 = 0; p10 <= pts10; p10++) {
+                var nx10 = p10 / pts10;
+                var env10 = Math.sin(nx10 * Math.PI);
+                var bVal10 = active ? sampleBandAt(nx10) : 8;
+                var w1 = Math.sin(nx10 * Math.PI * 4 + phase * 2.8 * dir10) * (active ? (smoothBass / 100) : 0.08);
+                var w2 = Math.sin(nx10 * Math.PI * 10 - phase * 4.1 * dir10) * (active ? (smoothMid / 100) * 0.55 : 0.04);
+                var w3 = Math.cos(nx10 * Math.PI * 22 + phase * 6.2) * (active ? (smoothHigh / 100) * 0.32 : 0.02);
+                var sig = (w1 + w2 + w3) * (0.45 + (bVal10 / 100) * 0.65) * env10 * dir10;
+                var py10 = midY10 + Math.max(-maxA10, Math.min(maxA10, sig * maxA10 * (1 + beatPulse * 0.22)));
+                if (p10 === 0) ctx.moveTo(x0 + nx10 * w, py10);
+                else ctx.lineTo(x0 + nx10 * w, py10);
+              }
+              if (pass10 === 0) {
+                ctx.strokeStyle = rgbStr(beam === 0 ? pal1 : pal2, 0.28);
+                ctx.lineWidth = 6;
+              } else {
+                ctx.strokeStyle = (beam === 0 && beatPulse > 0.35) ? palTip : (beam === 0 ? palCss1 : palCss2);
+                ctx.lineWidth = 2.2;
+              }
+              ctx.stroke();
+            }
+          }
+        }
+
+        // 11: PRISMA (Kaleidoscopic Symmetrical Star-Diamond Polygon)
+        else if (m === 11) {
+          var pcx = x0 + w * 0.5;
+          var pcy = y0 + h * 0.5;
+          var maxRP = Math.min(w * 0.44, h * 0.45);
+          var stretchP = w > h * 1.8 ? 1.45 : 1.12;
+          var vertsP = 24;
+
+          for (var shell = 2; shell >= 0; shell--) {
+            var shellScale = (shell === 2 ? 1.0 : (shell === 1 ? 0.68 : 0.36)) * (1 + beatPulse * 0.14);
+            ctx.beginPath();
+            for (var vp = 0; vp <= vertsP; vp++) {
+              var idxP = vp % vertsP;
+              var angP = (idxP / vertsP) * Math.PI * 2 - Math.PI * 0.5 + phase * (shell % 2 === 0 ? 0.18 : -0.18);
+              var qFold = idxP % 6;
+              var normFold = qFold <= 3 ? (qFold / 3) : ((6 - qFold) / 3);
+              var bandP = active ? sampleBandAt(normFold) : (16 + Math.sin(phase * 2 + idxP) * 6);
+              var spike = (idxP % 2 === 0 ? 1.0 : 0.62) * (0.35 + (bandP / 100) * 0.65);
+              var radP = maxRP * shellScale * spike;
+              var vxP = pcx + Math.cos(angP) * radP * stretchP;
+              var vyP = pcy + Math.sin(angP) * radP;
+              if (vp === 0) ctx.moveTo(vxP, vyP);
+              else ctx.lineTo(vxP, vyP);
+            }
+            ctx.closePath();
+            ctx.fillStyle = shell === 0 ? rgbStr(pal1, 0.42) : rgbStr(shell === 1 ? pal1 : pal2, 0.18);
+            ctx.fill();
+            ctx.strokeStyle = shell === 0 ? palTip : (shell === 1 ? palCss1 : palCss2);
+            ctx.lineWidth = shell === 0 ? 2.2 : 1.8;
+            ctx.stroke();
+          }
+        }
       }
 
       function drawFullScreenStage(active) {
@@ -4174,6 +4588,94 @@
           var pureH = h - pureTop - 210;
           renderCustomVisualizer(fsCtx, padPureX, pureTop, w - padPureX * 2, Math.max(180, pureH), active, vizMode, fsBarGrad);
         }
+        // Scene 5: 3D Octagonal Infinite Warp Tunnel (Zero rectangles!)
+        else if (fsScene === 5) {
+          var tCx = w * 0.5 + Math.sin(phase * 0.45) * (w * 0.04);
+          var tCy = h * 0.44 + Math.cos(phase * 0.35) * (h * 0.03);
+          var maxTR = Math.max(w, h) * 0.72;
+          tunnelZ = (tunnelZ + (active ? (0.012 + bNorm * 0.032 + beatPulse * 0.024) : 0.004)) % 1;
+
+          var ringsT = 12;
+          var sidesT = 8;
+          for (var rt = 0; rt < ringsT; rt++) {
+            var depthT = ((rt + tunnelZ) / ringsT);
+            var perspT = Math.pow(depthT, 2.35);
+            var radT = 16 + perspT * maxTR;
+            var twistT = phase * 0.18 * (rt % 2 === 0 ? 1 : -0.5) + depthT * 0.45;
+
+            fsCtx.beginPath();
+            for (var stIdx = 0; stIdx <= sidesT; stIdx++) {
+              var sMod = stIdx % sidesT;
+              var bValT = active ? sampleBandAt(sMod / (sidesT - 1)) : 12;
+              var rPulse = radT * (1 + (bValT / 100) * 0.16 + beatPulse * 0.08);
+              var angT = (sMod / sidesT) * Math.PI * 2 + twistT;
+              var pxT = tCx + Math.cos(angT) * rPulse;
+              var pyT = tCy + Math.sin(angT) * rPulse * 0.82;
+              if (stIdx === 0) fsCtx.moveTo(pxT, pyT);
+              else fsCtx.lineTo(pxT, pyT);
+            }
+            fsCtx.closePath();
+            var alphaT = Math.min(0.95, 0.12 + depthT * 0.85);
+            fsCtx.strokeStyle = (rt % 3 === 0 && beatPulse > 0.3) ? palTip : rgbStr(rt % 2 === 0 ? pal1 : pal2, alphaT.toFixed(2));
+            fsCtx.lineWidth = 1.2 + perspT * 4.2;
+            fsCtx.stroke();
+          }
+        }
+        // Scene 6: 3D Holographic Geodesic Audio Sphere
+        else if (fsScene === 6) {
+          var sCx = w * 0.5;
+          var sCy = h * 0.44;
+          var baseSphereR = Math.min(w, h) * 0.25 * (1 + bNorm * 0.12 + beatPulse * 0.09);
+          var rotY = phase * 0.32;
+          var rotX = 0.32 + Math.sin(phase * 0.18) * 0.22;
+          var cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+          var cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+
+          // Outer orbital halo ring
+          fsCtx.beginPath();
+          fsCtx.arc(sCx, sCy, baseSphereR * 1.22, 0, Math.PI * 2);
+          fsCtx.strokeStyle = rgbStr(pal2, 0.22 + beatPulse * 0.2);
+          fsCtx.lineWidth = 1.6;
+          fsCtx.stroke();
+
+          var prevProjX = 0, prevProjY = 0;
+          for (var spIdx = 0; spIdx < spherePts.length; spIdx++) {
+            var pt3 = spherePts[spIdx];
+            var bSphere = active ? sampleBandAt(pt3.bandPos) : 14;
+            var disp3 = 1 + (bSphere / 100) * 0.34;
+            var x3 = pt3.x * disp3;
+            var y3 = pt3.y * disp3;
+            var z3 = pt3.z * disp3;
+
+            // Rotate Y then X
+            var rx3 = x3 * cosY - z3 * sinY;
+            var rz3 = x3 * sinY + z3 * cosY;
+            var ry3 = y3 * cosX - rz3 * sinX;
+            var fz3 = y3 * sinX + rz3 * cosX;
+
+            var fov = 3.2 / (3.2 - fz3 * 0.85);
+            var projX = sCx + rx3 * baseSphereR * fov;
+            var projY = sCy + ry3 * baseSphereR * fov;
+
+            if (spIdx > 0 && spIdx % 2 === 0 && fz3 > -0.25) {
+              fsCtx.beginPath();
+              fsCtx.moveTo(prevProjX, prevProjY);
+              fsCtx.lineTo(projX, projY);
+              fsCtx.strokeStyle = rgbStr(pal2, 0.20);
+              fsCtx.lineWidth = 1;
+              fsCtx.stroke();
+            }
+            prevProjX = projX;
+            prevProjY = projY;
+
+            var dotR = Math.max(1.4, (2.4 + (bSphere / 100) * 3.0) * fov * 0.85);
+            var depthAlpha = Math.max(0.18, Math.min(0.98, 0.52 + fz3 * 0.48));
+            fsCtx.beginPath();
+            fsCtx.arc(projX, projY, dotR, 0, Math.PI * 2);
+            fsCtx.fillStyle = (bSphere > 78 && fz3 > 0) ? palTip : rgbStr(spIdx % 2 === 0 ? pal1 : pal2, depthAlpha.toFixed(2));
+            fsCtx.fill();
+          }
+        }
       }
 
       function startAudioStream() {
@@ -4245,7 +4747,7 @@
       function drawMediaBackdrop() {
         if (!bgCtx) return;
         bgCtx.clearRect(0, 0, 120, 68);
-        if (!audioActive || vizMode === 6) return;
+        if (!audioActive || vizMode === VIZ_OFF_IDX) return;
 
         var bNorm = Math.min(1, smoothBass / 85);
         var mNorm = Math.min(1, smoothMid / 85);
@@ -4287,7 +4789,21 @@
         beatPulse *= ecoMode ? 0.72 : 0.84;
         if (beatPulse < 0.01) beatPulse = 0;
 
-        var active = audioActive && (window.__fsOpen || vizMode < 6);
+        var active = audioActive && (window.__fsOpen || vizMode < VIZ_OFF_IDX);
+        var curTheme = COLOR_THEMES[colorThemeIdx];
+        if (curTheme && curTheme.rainbow && active) {
+          rainbowHue = (rainbowHue + (ecoMode ? 1.8 : 0.9) + beatPulse * 4.5) % 360;
+          pal1 = hslToRgbArr(rainbowHue, 0.92, 0.58);
+          pal2 = hslToRgbArr((rainbowHue + 120) % 360, 0.90, 0.54);
+          palCss1 = rgbStr(pal1);
+          palCss2 = rgbStr(pal2);
+          rainbowTick++;
+          if (rainbowTick >= 4) {
+            rainbowTick = 0;
+            cachedAudioDirtyPalette = true;
+            audioCanvasDirty = true;
+          }
+        }
         smoothBass = smoothBass * 0.55 + (active ? targetBass : 0) * 0.45;
         smoothMid = smoothMid * 0.58 + (active ? targetMid : 0) * 0.42;
         smoothHigh = smoothHigh * 0.58 + (active ? targetHigh : 0) * 0.42;
@@ -4366,7 +4882,7 @@
           if (w > 40 && h > 20) {
             audioCtx.clearRect(0, 0, w, h);
 
-            if (vizMode < 6) {
+            if (vizMode < VIZ_OFF_IDX) {
               if (!ecoMode && active && (beatPulse > 0.06 || smoothBass > 38)) {
                 var flashA = Math.min(0.26, beatPulse * 0.20 + (smoothBass / 100) * 0.08);
                 audioCtx.fillStyle = rgbStr(pal1, flashA.toFixed(2));
