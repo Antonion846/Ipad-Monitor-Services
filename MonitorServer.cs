@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Drawing;
 using System.Globalization;
 using System.IO;
 using System.Net;
@@ -11,6 +12,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows.Forms;
 using Microsoft.Win32;
 using Windows.Foundation;
 using Windows.Media.Control;
@@ -55,6 +57,48 @@ namespace PcMonitor
 
         [DllImport("kernel32.dll")]
         static extern ulong GetTickCount64();
+
+        // ==================== Win32 Display & Kiosk Window Placement APIs ====================
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        struct DISPLAY_DEVICEW
+        {
+            public int cb;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)]
+            public string DeviceName;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)]
+            public string DeviceString;
+            public int StateFlags;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)]
+            public string DeviceID;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)]
+            public string DeviceKey;
+        }
+
+        delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        static extern bool EnumDisplayDevicesW(string lpDevice, uint iDevNum, ref DISPLAY_DEVICEW lpDisplayDevice, uint dwFlags);
+
+        [DllImport("user32.dll")]
+        static extern bool EnumWindows(EnumWindowsProc lpEnumFunc, IntPtr lParam);
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        static extern int GetWindowTextW(IntPtr hWnd, StringBuilder lpString, int nMaxCount);
+
+        [DllImport("user32.dll")]
+        static extern bool IsWindowVisible(IntPtr hWnd);
+
+        [DllImport("user32.dll")]
+        static extern int GetWindowLong(IntPtr hWnd, int nIndex);
+
+        [DllImport("user32.dll")]
+        static extern int SetWindowLong(IntPtr hWnd, int nIndex, int dwNewLong);
+
+        [DllImport("user32.dll")]
+        static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags);
+
+        [DllImport("user32.dll")]
+        static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
 
         // ==================== Core Audio COM (Loopback + Master Volume) ====================
         [ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")]
@@ -140,6 +184,8 @@ namespace PcMonitor
         static readonly object _usbLock = new object();
         static HashSet<string> _usbIps = new HashSet<string>();
         static int _serverPort = 8080;
+        static bool _autoOpenUsbScreen = true;
+        const string KIOSK_TITLE = "iPad PC Monitor";
 
         static string _latestJson = "{\"ready\":false}";
         static string _latestAudioJson = "{\"active\":false,\"level\":0,\"bass\":0,\"mid\":0,\"high\":0,\"beat\":false,\"bands\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}";
@@ -276,6 +322,10 @@ namespace PcMonitor
                 {
                     _hideProcesses = true;
                 }
+                else if (string.Equals(a, "--no-auto-usb", StringComparison.OrdinalIgnoreCase))
+                {
+                    _autoOpenUsbScreen = false;
+                }
             }
 
             string baseDir = AppDomain.CurrentDomain.BaseDirectory;
@@ -307,6 +357,11 @@ namespace PcMonitor
             StartBgThread(MediaMonitorLoop, ThreadPriority.Normal);
             StartBgThread(AudioCaptureLoop, ThreadPriority.AboveNormal);
             StartBgThread(UsbWatcherLoop, ThreadPriority.BelowNormal);
+            if (_autoOpenUsbScreen)
+            {
+                StartBgThread(SpacedeskWatcherLoop, ThreadPriority.BelowNormal);
+            }
+            StartBgThread(ConsoleShortcutLoop, ThreadPriority.BelowNormal);
 
             Console.WriteLine("==================================================");
             Console.WriteLine("  PC + YouTube Music Monitor (USB + Bajo Consumo)");
@@ -316,15 +371,19 @@ namespace PcMonitor
             Console.WriteLine("  Proteccion PIN: " + (string.IsNullOrEmpty(_accessPin) ? "Desactivada (opcional con --pin o MONITOR_PIN)" : "ACTIVA"));
             Console.WriteLine("  Privacidad host: " + (_showHostname ? "Mostrando nombre real" : "Oculto ('Mi PC')"));
             Console.WriteLine("");
-            Console.WriteLine("  Direcciones activas (prioridad USB / Cable):");
-            Console.WriteLine("  [USB Pantalla / Local] -> http://127.0.0.1:" + port + "/");
+            Console.WriteLine("  MODO CABLE USB (Spacedesk):");
+            Console.WriteLine("  1. En el iPad abre la app 'spacedesk' (NO abras Safari) y toca Connect por USB.");
+            Console.WriteLine("  2. El monitor se abrira AUTOMATICAMENTE a pantalla completa en tu iPad.");
+            Console.WriteLine("  3. Presiona la tecla [I] aqui en cualquier momento para reenviarlo al iPad.");
+            Console.WriteLine("");
+            Console.WriteLine("  Direcciones activas:");
+            Console.WriteLine("  [USB Spacedesk / Local] -> http://127.0.0.1:" + port + "/");
             List<EndpointEntry> eps = GetLocalEndpoints(true);
             for (int i = 0; i < eps.Count; i++)
             {
                 Console.WriteLine("  [" + eps[i].Kind + "] -> http://" + eps[i].Ip + ":" + port + "/  (" + eps[i].AdapterName + ")");
             }
             Console.WriteLine("");
-            Console.WriteLine("  * Vigilando conexion por cable USB en tiempo real...");
             Console.WriteLine("  Presiona Ctrl+C para detener.");
             Console.WriteLine("==================================================");
 
@@ -2013,6 +2072,333 @@ namespace PcMonitor
                     }
                 }
                 catch { }
+            }
+        }
+
+        // ==================== Spacedesk USB Screen Auto-Detector & Kiosk Launcher ====================
+        static string CleanDisplayName(string raw)
+        {
+            if (string.IsNullOrEmpty(raw)) return "";
+            int nul = raw.IndexOf('\0');
+            string s = nul >= 0 ? raw.Substring(0, nul) : raw;
+            return s.Trim().ToUpperInvariant();
+        }
+
+        static Dictionary<string, string> ReadDisplayAdapterDescriptions()
+        {
+            Dictionary<string, string> map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            try
+            {
+                for (uint i = 0; i < 16; i++)
+                {
+                    DISPLAY_DEVICEW dd = new DISPLAY_DEVICEW();
+                    dd.cb = Marshal.SizeOf(typeof(DISPLAY_DEVICEW));
+                    if (!EnumDisplayDevicesW(null, i, ref dd, 0)) break;
+                    string name = CleanDisplayName(dd.DeviceName);
+                    if (string.IsNullOrEmpty(name)) continue;
+                    string desc = (dd.DeviceString ?? "").Trim();
+
+                    DISPLAY_DEVICEW mon = new DISPLAY_DEVICEW();
+                    mon.cb = Marshal.SizeOf(typeof(DISPLAY_DEVICEW));
+                    if (EnumDisplayDevicesW(dd.DeviceName, 0, ref mon, 0) && !string.IsNullOrEmpty(mon.DeviceString))
+                    {
+                        desc = desc + " | " + mon.DeviceString.Trim();
+                    }
+                    map[name] = desc;
+                }
+            }
+            catch { }
+            return map;
+        }
+
+        static bool IsIpad4By3Resolution(int w, int h)
+        {
+            if (w <= 0 || h <= 0) return false;
+            double ratio = w >= h ? ((double)w / (double)h) : ((double)h / (double)w);
+            return Math.Abs(ratio - (4.0 / 3.0)) < 0.045;
+        }
+
+        static Screen FindSpacedeskIpadScreen(HashSet<string> baselineDisplays, bool allowAnyNonPrimaryFallback, out string reason)
+        {
+            reason = "";
+            try
+            {
+                Screen[] screens = Screen.AllScreens;
+                if (screens == null || screens.Length <= 1) return null;
+
+                Dictionary<string, string> adapters = ReadDisplayAdapterDescriptions();
+
+                // 1) Exact Spacedesk / Virtual USB display driver match
+                for (int i = 0; i < screens.Length; i++)
+                {
+                    Screen s = screens[i];
+                    if (s.Primary) continue;
+                    string dev = CleanDisplayName(s.DeviceName);
+                    string desc;
+                    if (adapters.TryGetValue(dev, out desc) && !string.IsNullOrEmpty(desc))
+                    {
+                        string low = desc.ToLowerInvariant();
+                        if (low.IndexOf("spacedesk", StringComparison.Ordinal) >= 0 ||
+                            low.IndexOf("virtual display", StringComparison.Ordinal) >= 0 ||
+                            low.IndexOf("indirect display", StringComparison.Ordinal) >= 0)
+                        {
+                            reason = desc;
+                            return s;
+                        }
+                    }
+                }
+
+                // 2) Newly hot-plugged display after MonitorServer booted
+                if (baselineDisplays != null)
+                {
+                    for (int i = 0; i < screens.Length; i++)
+                    {
+                        Screen s = screens[i];
+                        if (s.Primary) continue;
+                        string dev = CleanDisplayName(s.DeviceName);
+                        if (!baselineDisplays.Contains(dev))
+                        {
+                            reason = "Nueva pantalla USB conectada (" + s.Bounds.Width + "x" + s.Bounds.Height + ")";
+                            return s;
+                        }
+                    }
+                }
+
+                // 3) Non-primary monitor with iPad 4:3 aspect ratio (e.g. 1024x768, 2048x1536, 1440x1080)
+                for (int i = 0; i < screens.Length; i++)
+                {
+                    Screen s = screens[i];
+                    if (s.Primary) continue;
+                    if (IsIpad4By3Resolution(s.Bounds.Width, s.Bounds.Height))
+                    {
+                        reason = "Pantalla iPad 4:3 (" + s.Bounds.Width + "x" + s.Bounds.Height + ")";
+                        return s;
+                    }
+                }
+
+                // 4) Manual [I] key fallback: last secondary screen
+                if (allowAnyNonPrimaryFallback)
+                {
+                    for (int i = screens.Length - 1; i >= 0; i--)
+                    {
+                        if (!screens[i].Primary)
+                        {
+                            reason = "Pantalla secundaria (" + screens[i].Bounds.Width + "x" + screens[i].Bounds.Height + ")";
+                            return screens[i];
+                        }
+                    }
+                }
+            }
+            catch { }
+            return null;
+        }
+
+        static IntPtr FindExistingKioskWindow()
+        {
+            IntPtr found = IntPtr.Zero;
+            try
+            {
+                EnumWindows(delegate(IntPtr hWnd, IntPtr lParam)
+                {
+                    if (!IsWindowVisible(hWnd)) return true;
+                    StringBuilder sb = new StringBuilder(256);
+                    int len = GetWindowTextW(hWnd, sb, sb.Capacity);
+                    if (len > 0)
+                    {
+                        string title = sb.ToString();
+                        if (title.IndexOf(KIOSK_TITLE, StringComparison.OrdinalIgnoreCase) >= 0)
+                        {
+                            found = hWnd;
+                            return false;
+                        }
+                    }
+                    return true;
+                }, IntPtr.Zero);
+            }
+            catch { }
+            return found;
+        }
+
+        static void SnapWindowBorderlessToBounds(IntPtr hWnd, Rectangle b)
+        {
+            if (hWnd == IntPtr.Zero) return;
+            try
+            {
+                const int GWL_STYLE = -16;
+                const int WS_CAPTION = 0x00C00000;
+                const int WS_THICKFRAME = 0x00040000;
+                const uint SWP_NOZORDER = 0x0004;
+                const uint SWP_NOACTIVATE = 0x0010;
+                const uint SWP_FRAMECHANGED = 0x0020;
+                const uint SWP_SHOWWINDOW = 0x0040;
+
+                ShowWindow(hWnd, 9); // SW_RESTORE
+                int style = GetWindowLong(hWnd, GWL_STYLE);
+                style &= ~(WS_CAPTION | WS_THICKFRAME);
+                SetWindowLong(hWnd, GWL_STYLE, style);
+                SetWindowPos(hWnd, IntPtr.Zero, b.X, b.Y, b.Width, b.Height, SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED | SWP_SHOWWINDOW);
+            }
+            catch { }
+        }
+
+        static string FindChromiumBrowserExe()
+        {
+            string localApp = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            string[] candidates = new string[]
+            {
+                @"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+                @"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+                @"C:\Program Files\BraveSoftware\Brave-Browser\Application\brave.exe",
+                Path.Combine(localApp, @"BraveSoftware\Brave-Browser\Application\brave.exe"),
+                @"C:\Program Files\Google\Chrome\Application\chrome.exe"
+            };
+            for (int i = 0; i < candidates.Length; i++)
+            {
+                if (File.Exists(candidates[i])) return candidates[i];
+            }
+            return "";
+        }
+
+        static readonly object _kioskLock = new object();
+
+        static void OpenOrMoveDashboardOnScreen(Screen targetScreen, string reason)
+        {
+            if (targetScreen == null) return;
+            lock (_kioskLock)
+            {
+                Rectangle b = targetScreen.Bounds;
+                Console.WriteLine("");
+                Console.WriteLine("  [PANTALLA IPAD USB] " + reason + " en (" + b.X + "," + b.Y + " " + b.Width + "x" + b.Height + ")");
+
+                IntPtr existing = FindExistingKioskWindow();
+                if (existing != IntPtr.Zero)
+                {
+                    SnapWindowBorderlessToBounds(existing, b);
+                    Console.WriteLine("  -> Ventana del monitor ajustada a pantalla completa en tu iPad.");
+                    return;
+                }
+
+                string browserExe = FindChromiumBrowserExe();
+                if (string.IsNullOrEmpty(browserExe))
+                {
+                    Console.WriteLine("  -> Abre http://127.0.0.1:" + _serverPort + "/ y arrastralo a la pantalla del iPad.");
+                    return;
+                }
+
+                string profileDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "iPadMonitorUsbKiosk");
+                try { if (!Directory.Exists(profileDir)) Directory.CreateDirectory(profileDir); } catch { }
+
+                string url = "http://127.0.0.1:" + _serverPort + "/";
+                string args = string.Format(
+                    CultureInfo.InvariantCulture,
+                    "--user-data-dir=\"{0}\" --no-first-run --no-default-browser-check --disable-session-crashed-bubble --app=\"{1}\" --window-position={2},{3} --window-size={4},{5}",
+                    profileDir, url, b.X, b.Y, b.Width, b.Height
+                );
+
+                try
+                {
+                    ProcessStartInfo psi = new ProcessStartInfo();
+                    psi.FileName = browserExe;
+                    psi.Arguments = args;
+                    psi.UseShellExecute = false;
+                    Process.Start(psi);
+
+                    for (int attempt = 0; attempt < 26; attempt++)
+                    {
+                        Thread.Sleep(160);
+                        IntPtr hWnd = FindExistingKioskWindow();
+                        if (hWnd != IntPtr.Zero)
+                        {
+                            Thread.Sleep(180);
+                            SnapWindowBorderlessToBounds(hWnd, b);
+                            Console.WriteLine("  -> Monitor abierto automaticamente en la pantalla USB de tu iPad!");
+                            return;
+                        }
+                    }
+                }
+                catch { }
+            }
+        }
+
+        static void SpacedeskWatcherLoop()
+        {
+            HashSet<string> baseline = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            try
+            {
+                Screen[] initScreens = Screen.AllScreens;
+                for (int i = 0; i < initScreens.Length; i++)
+                {
+                    baseline.Add(CleanDisplayName(initScreens[i].DeviceName));
+                }
+            }
+            catch { }
+
+            string lastPlacedGeometry = "";
+            Thread.Sleep(900);
+
+            while (_running)
+            {
+                try
+                {
+                    string reason;
+                    Screen ipadScreen = FindSpacedeskIpadScreen(baseline, false, out reason);
+                    if (ipadScreen != null)
+                    {
+                        Rectangle b = ipadScreen.Bounds;
+                        string geom = CleanDisplayName(ipadScreen.DeviceName) + "|" + b.X + "," + b.Y + "," + b.Width + "," + b.Height;
+                        if (geom != lastPlacedGeometry)
+                        {
+                            lastPlacedGeometry = geom;
+                            OpenOrMoveDashboardOnScreen(ipadScreen, reason);
+                        }
+                    }
+                    else
+                    {
+                        lastPlacedGeometry = "";
+                        // Update baseline if non-iPad monitors changed while disconnected
+                        Screen[] cur = Screen.AllScreens;
+                        if (cur.Length < baseline.Count)
+                        {
+                            baseline.Clear();
+                            for (int i = 0; i < cur.Length; i++) baseline.Add(CleanDisplayName(cur[i].DeviceName));
+                        }
+                    }
+                }
+                catch { }
+                Thread.Sleep(2200);
+            }
+        }
+
+        static void ConsoleShortcutLoop()
+        {
+            while (_running)
+            {
+                try
+                {
+                    if (Console.KeyAvailable)
+                    {
+                        ConsoleKeyInfo key = Console.ReadKey(true);
+                        if (key.Key == ConsoleKey.I)
+                        {
+                            string reason;
+                            Screen s = FindSpacedeskIpadScreen(null, true, out reason);
+                            if (s != null)
+                            {
+                                OpenOrMoveDashboardOnScreen(s, reason);
+                            }
+                            else
+                            {
+                                Console.WriteLine("  [AVISO] Aún no se detecta la pantalla de Spacedesk. Abre 'spacedesk' en el iPad y toca Connect.");
+                            }
+                        }
+                    }
+                }
+                catch
+                {
+                    // Standard input redirected (headless/daemon mode): exit shortcut loop quietly
+                    return;
+                }
+                Thread.Sleep(250);
             }
         }
 

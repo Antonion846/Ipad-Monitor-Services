@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="PC Monitor">
-  <title>PC Monitor</title>
+  <meta name="apple-mobile-web-app-title" content="iPad PC Monitor">
+  <title>iPad PC Monitor</title>
   <style>
     * {
       -webkit-box-sizing: border-box;
@@ -1624,6 +1624,7 @@
       </div>
       <button id="editModeBtn" class="tb-btn" onclick="toggleEditMode()">Editar</button>
       <button class="tb-btn" onclick="resetLayout()">Restaurar</button>
+      <button id="winFsBtn" class="tb-btn" onclick="toggleWindowFullscreen()" title="Pantalla completa sin bordes">Pantalla</button>
     </div>
   </div>
 
@@ -2233,6 +2234,21 @@
         btn.className = editMode ? "tb-btn active" : "tb-btn";
         btn.innerHTML = editMode ? "Listo" : "Editar";
         board.className = editMode ? "board edit-mode" : "board";
+      };
+
+      window.toggleWindowFullscreen = function () {
+        var doc = document;
+        var el = doc.documentElement;
+        var isFs = doc.fullscreenElement || doc.webkitFullscreenElement || doc.msFullscreenElement;
+        if (!isFs) {
+          if (el.requestFullscreen) el.requestFullscreen();
+          else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+          else if (el.msRequestFullscreen) el.msRequestFullscreen();
+        } else {
+          if (doc.exitFullscreen) doc.exitFullscreen();
+          else if (doc.webkitExitFullscreen) doc.webkitExitFullscreen();
+          else if (doc.msExitFullscreen) doc.msExitFullscreen();
+        }
       };
 
       // ===== Pointer (Touch + Mouse) Drag & Resize =====
