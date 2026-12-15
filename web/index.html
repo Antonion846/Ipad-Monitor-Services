@@ -2029,8 +2029,9 @@
       var MAX_POINTS = 45;
       var GRID = 12;
       var STORAGE_KEY = "pcMonitorWidgets_v3";
-      var pollMs = 2000;
-      var ecoMode = true;
+      var isLocalUsbHost = (window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost");
+      var pollMs = isLocalUsbHost ? 1000 : 2000;
+      var ecoMode = !isLocalUsbHost;
       var animRunning = false;
       var lastFrameMs = 0;
       var timerId = null;
@@ -3334,7 +3335,9 @@
             if (typeof p.viz === "number" && p.viz >= 0 && p.viz < VIZ_NAMES.length) {
               vizMode = p.viz;
             }
-            if (typeof p.eco === "boolean") {
+            if (isLocalUsbHost) {
+              if (typeof p.usbEco === "boolean") ecoMode = p.usbEco;
+            } else if (typeof p.eco === "boolean") {
               ecoMode = p.eco;
             }
           }
@@ -3343,7 +3346,10 @@
 
       function saveVizPrefs() {
         try {
-          localStorage.setItem("pcMonitorVizPrefs_v1", JSON.stringify({ theme: colorThemeIdx, viz: vizMode, eco: ecoMode }));
+          var payload = { theme: colorThemeIdx, viz: vizMode };
+          if (isLocalUsbHost) payload.usbEco = ecoMode;
+          else payload.eco = ecoMode;
+          localStorage.setItem("pcMonitorVizPrefs_v1", JSON.stringify(payload));
         } catch (e) {}
       }
 
@@ -3965,10 +3971,14 @@
       function drawFullScreenStage(active) {
         if (!fsCtx || !fsCanvasEl) return;
         if (fsW <= 0 || fsH <= 0 || cachedAudioDirtyPalette) {
+          var fsDpr = (!ecoMode && window.devicePixelRatio > 1) ? Math.min(2, window.devicePixelRatio) : 1;
           fsW = fsOverlayEl.clientWidth || window.innerWidth || 1024;
           fsH = fsOverlayEl.clientHeight || window.innerHeight || 768;
-          fsCanvasEl.width = fsW;
-          fsCanvasEl.height = fsH;
+          fsCanvasEl.style.width = fsW + "px";
+          fsCanvasEl.style.height = fsH + "px";
+          fsCanvasEl.width = Math.round(fsW * fsDpr);
+          fsCanvasEl.height = Math.round(fsH * fsDpr);
+          fsCtx.setTransform(fsDpr, 0, 0, fsDpr, 0, 0);
           fsBarGrad = fsCtx.createLinearGradient(0, fsH - 110, 0, fsH * 0.25);
           fsBarGrad.addColorStop(0, palCss2);
           fsBarGrad.addColorStop(0.55, palCss1);
@@ -4337,10 +4347,12 @@
             cachedAudioW = audioWrapEl.clientWidth - 14;
             cachedAudioH = audioWrapEl.clientHeight - 10;
             if (cachedAudioW > 40 && cachedAudioH > 20) {
+              var aDpr = (!ecoMode && window.devicePixelRatio > 1) ? Math.min(2, window.devicePixelRatio) : 1;
               audioCanvasEl.style.width = cachedAudioW + "px";
               audioCanvasEl.style.height = cachedAudioH + "px";
-              audioCanvasEl.width = cachedAudioW;
-              audioCanvasEl.height = cachedAudioH;
+              audioCanvasEl.width = Math.round(cachedAudioW * aDpr);
+              audioCanvasEl.height = Math.round(cachedAudioH * aDpr);
+              audioCtx.setTransform(aDpr, 0, 0, aDpr, 0, 0);
               cachedAudioGrad = audioCtx.createLinearGradient(0, cachedAudioH, 0, 2);
               cachedAudioGrad.addColorStop(0, palCss2);
               cachedAudioGrad.addColorStop(0.55, palCss1);

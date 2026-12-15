@@ -100,6 +100,9 @@ namespace PcMonitor
         [DllImport("user32.dll")]
         static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
 
+        [DllImport("user32.dll")]
+        static extern bool PostMessageW(IntPtr hWnd, uint Msg, IntPtr wParam, IntPtr lParam);
+
         // ==================== Core Audio COM (Loopback + Master Volume) ====================
         [ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")]
         class MMDeviceEnumeratorComObject { }
@@ -820,7 +823,7 @@ namespace PcMonitor
 
                 string lastSent = "";
                 int idleTicks = 0;
-                int activeSleepMs = ecoMode ? 90 : 50;
+                int activeSleepMs = ecoMode ? 90 : 28;
                 while (_running && client.Connected)
                 {
                     string json;
@@ -1514,7 +1517,7 @@ namespace PcMonitor
                             catch { }
                         }
 
-                        Thread.Sleep(45);
+                        Thread.Sleep(28);
                     }
                 }
                 catch
@@ -2260,6 +2263,7 @@ namespace PcMonitor
         }
 
         static readonly object _kioskLock = new object();
+        static double _activeKioskScale = 0;
 
         static void OpenOrMoveDashboardOnScreen(Screen targetScreen, string reason)
         {
@@ -2267,15 +2271,28 @@ namespace PcMonitor
             lock (_kioskLock)
             {
                 Rectangle b = targetScreen.Bounds;
+                int longerSide = Math.Max(b.Width, b.Height);
+                double desiredScale = longerSide >= 1200 ? Math.Round(longerSide / 1024.0, 2) : 1.0;
+
                 Console.WriteLine("");
-                Console.WriteLine("  [PANTALLA IPAD USB] " + reason + " en (" + b.X + "," + b.Y + " " + b.Width + "x" + b.Height + ")");
+                Console.WriteLine("  [PANTALLA IPAD USB] " + reason + " en (" + b.X + "," + b.Y + " " + b.Width + "x" + b.Height + " | Escala HiDPI " + desiredScale.ToString("0.##", CultureInfo.InvariantCulture) + "x)");
 
                 IntPtr existing = FindExistingKioskWindow();
                 if (existing != IntPtr.Zero)
                 {
-                    SnapWindowBorderlessToBounds(existing, b);
-                    Console.WriteLine("  -> Ventana del monitor ajustada a pantalla completa en tu iPad.");
-                    return;
+                    if (_activeKioskScale > 0 && Math.Abs(_activeKioskScale - desiredScale) < 0.05)
+                    {
+                        SnapWindowBorderlessToBounds(existing, b);
+                        Console.WriteLine("  -> Ventana del monitor ajustada a pantalla completa en tu iPad.");
+                        return;
+                    }
+                    // Resolution / Retina scale changed: close old window so Chromium relaunches at crisp new DPI
+                    try
+                    {
+                        PostMessageW(existing, 0x0010, IntPtr.Zero, IntPtr.Zero); // WM_CLOSE
+                        Thread.Sleep(450);
+                    }
+                    catch { }
                 }
 
                 string browserExe = FindChromiumBrowserExe();
@@ -2289,10 +2306,13 @@ namespace PcMonitor
                 try { if (!Directory.Exists(profileDir)) Directory.CreateDirectory(profileDir); } catch { }
 
                 string url = "http://127.0.0.1:" + _serverPort + "/";
+                string scaleArg = desiredScale > 1.04
+                    ? (" --high-dpi-support=1 --force-device-scale-factor=" + desiredScale.ToString("0.##", CultureInfo.InvariantCulture))
+                    : "";
                 string args = string.Format(
                     CultureInfo.InvariantCulture,
-                    "--user-data-dir=\"{0}\" --no-first-run --no-default-browser-check --disable-session-crashed-bubble --app=\"{1}\" --window-position={2},{3} --window-size={4},{5}",
-                    profileDir, url, b.X, b.Y, b.Width, b.Height
+                    "--user-data-dir=\"{0}\" --no-first-run --no-default-browser-check --disable-session-crashed-bubble --force-color-profile=srgb{1} --app=\"{2}\" --window-position={3},{4} --window-size={5},{6}",
+                    profileDir, scaleArg, url, b.X, b.Y, b.Width, b.Height
                 );
 
                 try
@@ -2311,6 +2331,7 @@ namespace PcMonitor
                         {
                             Thread.Sleep(180);
                             SnapWindowBorderlessToBounds(hWnd, b);
+                            _activeKioskScale = desiredScale;
                             Console.WriteLine("  -> Monitor abierto automaticamente en la pantalla USB de tu iPad!");
                             return;
                         }
