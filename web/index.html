@@ -6,6 +6,11 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="iPad PC Monitor">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#04060b">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="/icon.svg">
+  <link rel="apple-touch-icon" href="/icon.svg">
   <title>iPad PC Monitor</title>
   <style>
     * {
@@ -18,9 +23,10 @@
       padding: 0;
       background-color: #070b12;
       color: #e6edf7;
-      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       -webkit-font-smoothing: antialiased;
       min-height: 100%;
+      overscroll-behavior-y: contain;
     }
     body {
       padding: 10px 12px 24px 12px;
@@ -645,6 +651,8 @@
       padding: 12px 16px 16px 16px;
       padding-top: calc(12px + constant(safe-area-inset-top));
       padding-top: calc(12px + env(safe-area-inset-top));
+      padding-left: calc(16px + env(safe-area-inset-left));
+      padding-right: calc(16px + env(safe-area-inset-right));
       background: -webkit-linear-gradient(top, rgba(4, 7, 14, 0.96) 0%, rgba(4, 7, 14, 0.88) 74%, rgba(4, 7, 14, 0) 100%);
       background: linear-gradient(to bottom, rgba(4, 7, 14, 0.96) 0%, rgba(4, 7, 14, 0.88) 74%, rgba(4, 7, 14, 0) 100%);
       pointer-events: none;
@@ -1320,6 +1328,9 @@
       right: 0;
       bottom: 0;
       padding: 10px 24px 16px 24px;
+      padding-bottom: calc(16px + env(safe-area-inset-bottom));
+      padding-left: calc(24px + env(safe-area-inset-left));
+      padding-right: calc(24px + env(safe-area-inset-right));
       z-index: 10;
       background: -webkit-linear-gradient(bottom, rgba(4,6,11,0.92), rgba(4,6,11,0));
       background: linear-gradient(to top, rgba(4,6,11,0.92), rgba(4,6,11,0));
@@ -1797,6 +1808,347 @@
     body.eco-dark .widget,
     body.eco-dark .toolbar {
       background-color: #090d15;
+    }
+
+    /* ===== Responsive Adaptation for Android Smartphones (Portrait <=720px & Landscape <=520px height) ===== */
+    /* Note: iPad mini 2 (1024x768 / 768x1024) never matches either breakpoint and stays 100% unchanged. */
+    @media (max-width: 720px) {
+      .toolbar {
+        padding: 6px 9px;
+      }
+      .tb-left, .tb-right {
+        -webkit-flex-wrap: wrap;
+        flex-wrap: wrap;
+        margin: 2px 0;
+      }
+      .fs-top-hud {
+        padding: 10px 10px 12px 10px;
+        padding-top: calc(10px + env(safe-area-inset-top));
+      }
+      .fs-topbar {
+        -webkit-justify-content: center;
+        justify-content: center;
+      }
+      .fs-hud-group {
+        margin: 3px 4px;
+      }
+      .fs-viz-switcher {
+        margin: 3px 4px;
+      }
+      .fs-viz-nav {
+        width: 38px;
+        height: 38px;
+      }
+      .fs-viz-pill {
+        height: 38px;
+        min-width: 142px;
+        font-size: 13px;
+        padding: 0 13px;
+      }
+      .fs-action-btn {
+        height: 38px;
+        font-size: 12px;
+        padding: 0 11px;
+      }
+      .fs-scenes {
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        -webkit-flex-wrap: nowrap;
+        flex-wrap: nowrap;
+        -webkit-justify-content: flex-start;
+        justify-content: flex-start;
+        padding: 4px 6px;
+      }
+      .fs-scene-btn {
+        min-height: 38px;
+        font-size: 13px;
+        padding: 6px 12px;
+        margin: 2px 3px;
+      }
+      .fs-style-inner {
+        max-width: 100%;
+        max-height: 98px;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        padding: 5px 6px;
+      }
+      .fs-swatch {
+        min-width: 102px;
+        height: 36px;
+        font-size: 12px;
+        padding: 0 10px 0 6px;
+        margin: 3px;
+      }
+      .fs-swatch-dot {
+        width: 18px;
+        height: 18px;
+        margin-right: 6px;
+      }
+      .fs-turntable {
+        width: 244px;
+        height: 166px;
+      }
+      .fs-cover-box {
+        width: 162px;
+        height: 162px;
+      }
+      .fs-vinyl-disc {
+        width: 152px;
+        height: 152px;
+      }
+      .fs-vinyl-label {
+        width: 52px;
+        height: 52px;
+      }
+      .fs-title-big {
+        font-size: 21px;
+      }
+      .fs-artist-big {
+        font-size: 14px;
+      }
+      .fs-lyrics-stage {
+        -webkit-flex-direction: column;
+        flex-direction: column;
+        left: 12px;
+        right: 12px;
+        top: 234px;
+        bottom: 156px;
+      }
+      .fs-overlay.zen-hide .fs-lyrics-stage {
+        top: 42px;
+        bottom: 44px;
+      }
+      .fs-lyr-left {
+        width: 100%;
+        padding-right: 0;
+        margin-bottom: 8px;
+      }
+      .fs-lyr-cover {
+        display: none;
+      }
+      .fs-lyr-right {
+        width: 100%;
+        -webkit-flex: 1;
+        flex: 1;
+        padding: 16px 12px 48px 12px;
+      }
+      .lyr-line {
+        font-size: 16px;
+      }
+      .lyr-line.active {
+        font-size: 20px;
+      }
+      .fs-bottombar {
+        padding: 8px 12px 14px 12px;
+        padding-bottom: calc(14px + env(safe-area-inset-bottom));
+      }
+      .fs-deck-row {
+        -webkit-flex-wrap: wrap;
+        flex-wrap: wrap;
+        -webkit-justify-content: center;
+        justify-content: center;
+      }
+      .fs-transport {
+        width: 100%;
+        -webkit-order: 1;
+        order: 1;
+        margin-bottom: 8px;
+      }
+      .fs-tbtn {
+        width: 46px;
+        height: 46px;
+        line-height: 44px;
+        margin: 0 5px;
+      }
+      .fs-tbtn svg {
+        width: 22px;
+        height: 22px;
+      }
+      .fs-tbtn.play {
+        width: 60px;
+        height: 60px;
+        margin: 0 8px;
+      }
+      .fs-tbtn.play svg {
+        width: 28px;
+        height: 28px;
+      }
+      .fs-deck-side {
+        width: auto;
+        -webkit-order: 2;
+        order: 2;
+        margin: 0 6px;
+      }
+      .fs-floating-meta {
+        bottom: 166px;
+      }
+    }
+
+    @media (max-height: 520px) {
+      .fs-top-hud {
+        padding: 7px 12px 10px 12px;
+        padding-left: calc(12px + env(safe-area-inset-left));
+        padding-right: calc(12px + env(safe-area-inset-right));
+      }
+      .fs-pill {
+        padding: 5px 10px;
+        font-size: 12px;
+      }
+      .fs-viz-nav {
+        width: 36px;
+        height: 36px;
+      }
+      .fs-viz-nav svg {
+        width: 20px;
+        height: 20px;
+      }
+      .fs-viz-pill {
+        height: 36px;
+        min-width: 144px;
+        font-size: 13px;
+        padding: 0 14px;
+      }
+      .fs-action-btn {
+        height: 36px;
+        font-size: 12px;
+        padding: 0 11px;
+      }
+      .fs-scenes-bar, .fs-style-bar {
+        margin-top: 5px;
+      }
+      .fs-scenes {
+        max-width: 98%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        -webkit-flex-wrap: nowrap;
+        flex-wrap: nowrap;
+        -webkit-justify-content: flex-start;
+        justify-content: flex-start;
+        padding: 3px 5px;
+      }
+      .fs-scene-btn {
+        min-height: 34px;
+        font-size: 12px;
+        padding: 5px 11px;
+        margin: 1px 3px;
+      }
+      .fs-style-inner {
+        max-width: 98%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        -webkit-flex-wrap: nowrap;
+        flex-wrap: nowrap;
+        -webkit-justify-content: flex-start;
+        justify-content: flex-start;
+        padding: 4px 7px;
+      }
+      .fs-swatch {
+        min-width: 104px;
+        height: 34px;
+        font-size: 12px;
+        padding: 0 10px 0 6px;
+        margin: 2px 3px;
+      }
+      .fs-swatch-dot {
+        width: 18px;
+        height: 18px;
+        margin-right: 6px;
+      }
+      .fs-vinyl-stage {
+        top: 40px;
+        bottom: 92px;
+        -webkit-transform: translateY(44px);
+        transform: translateY(44px);
+      }
+      .fs-turntable {
+        width: 222px;
+        height: 146px;
+        margin-bottom: 6px;
+      }
+      .fs-cover-box {
+        width: 144px;
+        height: 144px;
+        border-radius: 14px;
+      }
+      .fs-vinyl-disc {
+        width: 136px;
+        height: 136px;
+      }
+      .fs-vinyl-label {
+        width: 46px;
+        height: 46px;
+      }
+      .fs-title-big {
+        font-size: 19px;
+      }
+      .fs-artist-big {
+        font-size: 13px;
+        margin-top: 2px;
+      }
+      .fs-album-big {
+        display: none;
+      }
+      .fs-lyrics-stage {
+        top: 144px;
+        bottom: 94px;
+      }
+      .fs-overlay.zen-hide .fs-lyrics-stage {
+        top: 24px;
+        bottom: 24px;
+      }
+      .fs-lyr-cover {
+        width: 104px;
+        height: 104px;
+        margin-bottom: 6px;
+      }
+      .fs-lyr-title {
+        font-size: 15px;
+      }
+      .lyr-line {
+        font-size: 15px;
+        padding: 6px 10px;
+      }
+      .lyr-line.active {
+        font-size: 19px;
+      }
+      .fs-bottombar {
+        padding: 6px 16px 10px 16px;
+        padding-bottom: calc(10px + env(safe-area-inset-bottom));
+      }
+      .fs-seek-row {
+        margin-bottom: 5px;
+      }
+      .fs-tbtn {
+        width: 42px;
+        height: 42px;
+        line-height: 40px;
+        margin: 0 5px;
+        font-size: 11px;
+      }
+      .fs-tbtn svg {
+        width: 20px;
+        height: 20px;
+      }
+      .fs-tbtn.play {
+        width: 54px;
+        height: 54px;
+        margin: 0 7px;
+      }
+      .fs-tbtn.play svg {
+        width: 25px;
+        height: 25px;
+      }
+      #fsMuteBtn {
+        width: 38px;
+        height: 38px;
+      }
+      .fs-floating-meta {
+        bottom: 98px;
+      }
+      .fs-toast {
+        top: 148px;
+      }
     }
   </style>
 </head>
@@ -2277,6 +2629,8 @@
       var MAX_POINTS = 45;
       var GRID = 12;
       var STORAGE_KEY = "pcMonitorWidgets_v3";
+      var STORAGE_KEY_NARROW = "pcMonitorWidgets_v3_narrow";
+      var isAndroid = /Android/i.test(navigator.userAgent || "");
       var isLocalUsbHost = (window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost");
       var pollMs = isLocalUsbHost ? 1000 : 2000;
       var ecoMode = !isLocalUsbHost;
@@ -2320,19 +2674,27 @@
         return Math.round(val / GRID) * GRID;
       }
 
+      var activeLayoutNarrow = false;
+
+      function activeStorageKey(bw) {
+        var w = bw || document.getElementById("board").clientWidth || 996;
+        return w < 660 ? STORAGE_KEY_NARROW : STORAGE_KEY;
+      }
+
       function buildDefaultLayout() {
         var bw = document.getElementById("board").clientWidth || 996;
+        var vh = window.innerHeight || 768;
         var gap = 12;
         if (bw < 660) {
           var cw = bw;
           return {
-            "w-clock": { x: 0, y: 0, w: cw, h: 204, visible: true },
-            "w-media": { x: 0, y: 216, w: cw, h: 288, visible: true },
-            "w-cpu":   { x: 0, y: 516, w: cw, h: 216, visible: true },
-            "w-gpu":   { x: 0, y: 744, w: cw, h: 216, visible: true },
-            "w-ram":   { x: 0, y: 972, w: cw, h: 216, visible: true },
-            "w-net":   { x: 0, y: 1200, w: cw, h: 192, visible: false },
-            "w-procs": { x: 0, y: 1404, w: cw, h: 216, visible: false }
+            "w-clock": { x: 0, y: 0, w: cw, h: 192, visible: true },
+            "w-media": { x: 0, y: 204, w: cw, h: 288, visible: true },
+            "w-cpu":   { x: 0, y: 504, w: cw, h: 216, visible: true },
+            "w-gpu":   { x: 0, y: 732, w: cw, h: 216, visible: true },
+            "w-ram":   { x: 0, y: 960, w: cw, h: 216, visible: true },
+            "w-net":   { x: 0, y: 1188, w: cw, h: 192, visible: false },
+            "w-procs": { x: 0, y: 1392, w: cw, h: 216, visible: false }
           };
         }
 
@@ -2341,11 +2703,11 @@
         var leftW = snap(bw * 0.42);
         var rightX = leftW + gap;
         var rightW = bw - rightX;
-        var topH = 288;
+        var topH = vh <= 520 ? 252 : 288;
 
         var colW = snap((bw - gap * 2) / 3);
         var botY = topH + gap;
-        var botH = 276;
+        var botH = vh <= 520 ? 240 : 276;
 
         var halfW = snap((bw - gap) / 2);
         var extraY = botY + botH + gap;
@@ -2362,9 +2724,12 @@
       }
 
       function loadLayout() {
+        var bw = document.getElementById("board").clientWidth || 996;
+        activeLayoutNarrow = (bw < 660);
+        var key = activeStorageKey(bw);
         var def = buildDefaultLayout();
         try {
-          var raw = localStorage.getItem(STORAGE_KEY);
+          var raw = localStorage.getItem(key);
           if (raw) {
             var parsed = JSON.parse(raw);
             for (var idx = 0; idx < WIDGET_IDS.length; idx++) {
@@ -2379,7 +2744,7 @@
       }
 
       function saveLayout() {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(layoutState)); } catch (e) {}
+        try { localStorage.setItem(activeStorageKey(), JSON.stringify(layoutState)); } catch (e) {}
       }
 
       function updateClockScale() {
@@ -2614,7 +2979,14 @@
         document.addEventListener("touchcancel", endOp, false);
         document.addEventListener("mousemove", moveOp, false);
         document.addEventListener("mouseup", endOp, false);
-        window.addEventListener("resize", function () { applyLayout(); }, false);
+        window.addEventListener("resize", function () {
+          var curBw = document.getElementById("board").clientWidth || 996;
+          var nowNarrow = (curBw < 660);
+          if (nowNarrow !== activeLayoutNarrow) {
+            loadLayout();
+          }
+          applyLayout();
+        }, false);
       }
 
       // ===== Clock =====
@@ -3939,9 +4311,57 @@
         }
       };
 
+      var fsHistoryPushed = false;
+      var fsAutoEnteredBrowserFs = false;
+
+      function tryEnterAndroidImmersiveFs() {
+        if (!isAndroid) return;
+        try {
+          var doc = document;
+          var isStandalone = (window.matchMedia && window.matchMedia("(display-mode: fullscreen)").matches) ||
+                             (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+          if (isStandalone) return;
+          var alreadyFs = doc.fullscreenElement || doc.webkitFullscreenElement;
+          if (!alreadyFs) {
+            var root = doc.documentElement;
+            if (root.requestFullscreen) {
+              var p = root.requestFullscreen({ navigationUI: "hide" });
+              fsAutoEnteredBrowserFs = true;
+              if (p && p["catch"]) p["catch"](function () { fsAutoEnteredBrowserFs = false; });
+            } else if (root.webkitRequestFullscreen) {
+              root.webkitRequestFullscreen();
+              fsAutoEnteredBrowserFs = true;
+            }
+          }
+        } catch (e) {}
+      }
+
+      function tryExitAndroidImmersiveFs() {
+        if (!fsAutoEnteredBrowserFs) return;
+        fsAutoEnteredBrowserFs = false;
+        try {
+          var doc = document;
+          if (doc.fullscreenElement && doc.exitFullscreen) {
+            var p = doc.exitFullscreen();
+            if (p && p["catch"]) p["catch"](function () {});
+          } else if (doc.webkitFullscreenElement && doc.webkitExitFullscreen) {
+            doc.webkitExitFullscreen();
+          }
+        } catch (e) {}
+      }
+
       window.openFullScreen = function () {
+        var wasOpen = !!window.__fsOpen;
         window.__fsOpen = true;
         fsW = 0; fsH = 0;
+        tryEnterAndroidImmersiveFs();
+        requestScreenWakeLock();
+        if (!wasOpen && window.history && window.history.pushState) {
+          try {
+            window.history.pushState({ pcMonFs: 1 }, "");
+            fsHistoryPushed = true;
+          } catch (e) {}
+        }
         applyZenBtnUI();
         fsOverlayEl.className = "fs-overlay open";
         window.setFsScene(fsScene);
@@ -3950,15 +4370,30 @@
         wakeAudioLoop();
       };
 
-      window.closeFullScreen = function () {
+      window.closeFullScreen = function (fromPopState) {
+        if (!window.__fsOpen) return;
         window.__fsOpen = false;
         if (zenIdleTimer) clearTimeout(zenIdleTimer);
         if (singleTapHideTimer) clearTimeout(singleTapHideTimer);
         fsOverlayEl.className = "fs-overlay";
+        tryExitAndroidImmersiveFs();
+        if (!fromPopState && fsHistoryPushed && window.history && window.history.back) {
+          fsHistoryPushed = false;
+          try { window.history.back(); } catch (e) {}
+        } else {
+          fsHistoryPushed = false;
+        }
         audioCanvasDirty = true;
         redrawAllSparklines();
         wakeAudioLoop();
       };
+
+      window.addEventListener("popstate", function () {
+        if (window.__fsOpen) {
+          fsHistoryPushed = false;
+          window.closeFullScreen(true);
+        }
+      }, false);
 
       window.addEventListener("resize", function () { fsW = 0; fsH = 0; }, false);
 
@@ -5167,6 +5602,40 @@
           return;
         }
         raf(drawAudioFrame);
+      }
+
+      // ===== Android Screen Wake Lock & PWA Service Worker (Feature-Detected, Safe on iOS 12) =====
+      var wakeLockSentinel = null;
+      function requestScreenWakeLock() {
+        try {
+          if (!navigator.wakeLock || !navigator.wakeLock.request || document.hidden) return;
+          if (wakeLockSentinel && !wakeLockSentinel.released) return;
+          var wlPromise = navigator.wakeLock.request("screen");
+          if (wlPromise && wlPromise.then) {
+            wlPromise.then(function (sentinel) {
+              wakeLockSentinel = sentinel;
+            })["catch"](function () {});
+          }
+        } catch (e) {}
+      }
+
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden) {
+          requestScreenWakeLock();
+          startAudioStream();
+          wakeAudioLoop();
+        }
+      }, false);
+      document.addEventListener("touchstart", requestScreenWakeLock, { passive: true });
+      document.addEventListener("click", requestScreenWakeLock, false);
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", function () {
+          try {
+            var swP = navigator.serviceWorker.register("/sw.js");
+            if (swP && swP["catch"]) swP["catch"](function () {});
+          } catch (e) {}
+        }, false);
       }
 
       loadVizPrefs();

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1324"/>
+      <stop offset="100%" stop-color="#04070f"/>
+    </linearGradient>
+    <linearGradient id="bar" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="55%" stop-color="#f43f5e"/>
+      <stop offset="100%" stop-color="#fde047"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#f43f5e"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="184" fill="none" stroke="#1b2b45" stroke-width="20"/>
+  <circle cx="256" cy="256" r="184" fill="none" stroke="url(#ring)" stroke-width="20" stroke-linecap="round" stroke-dasharray="860 320" transform="rotate(-135 256 256)"/>
+  <rect x="142" y="266" width="32" height="94" rx="16" fill="url(#bar)"/>
+  <rect x="192" y="198" width="32" height="162" rx="16" fill="url(#bar)"/>
+  <rect x="242" y="148" width="32" height="212" rx="16" fill="url(#bar)"/>
+  <rect x="292" y="214" width="32" height="146" rx="16" fill="url(#bar)"/>
+  <rect x="342" y="252" width="32" height="108" rx="16" fill="url(#bar)"/>
+</svg>

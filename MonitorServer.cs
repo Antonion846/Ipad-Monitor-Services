@@ -188,6 +188,7 @@ namespace PcMonitor
         static HashSet<string> _usbIps = new HashSet<string>();
         static int _serverPort = 8080;
         static bool _autoOpenUsbScreen = true;
+        static bool _enableAndroidAdbUsb = false;
         const string KIOSK_TITLE = "iPad PC Monitor";
 
         static string _latestJson = "{\"ready\":false}";
@@ -329,6 +330,10 @@ namespace PcMonitor
                 {
                     _autoOpenUsbScreen = false;
                 }
+                else if (string.Equals(a, "--android-usb", StringComparison.OrdinalIgnoreCase))
+                {
+                    _enableAndroidAdbUsb = true;
+                }
             }
 
             string baseDir = AppDomain.CurrentDomain.BaseDirectory;
@@ -364,23 +369,26 @@ namespace PcMonitor
             {
                 StartBgThread(SpacedeskWatcherLoop, ThreadPriority.BelowNormal);
             }
+            if (_enableAndroidAdbUsb)
+            {
+                StartBgThread(AndroidAdbWatcherLoop, ThreadPriority.BelowNormal);
+            }
             StartBgThread(ConsoleShortcutLoop, ThreadPriority.BelowNormal);
 
             Console.WriteLine("==================================================");
-            Console.WriteLine("  PC + YouTube Music Monitor (USB + Bajo Consumo)");
+            Console.WriteLine("  PC + YouTube Music Monitor (iPad & Android)");
             Console.WriteLine("==================================================");
             Console.WriteLine("  Puerto: " + port);
             Console.WriteLine("  Red permitida: Solo USB / Cable / Red privada (RFC 1918 / Loopback)");
             Console.WriteLine("  Proteccion PIN: " + (string.IsNullOrEmpty(_accessPin) ? "Desactivada (opcional con --pin o MONITOR_PIN)" : "ACTIVA"));
             Console.WriteLine("  Privacidad host: " + (_showHostname ? "Mostrando nombre real" : "Oculto ('Mi PC')"));
             Console.WriteLine("");
-            Console.WriteLine("  MODO CABLE USB (Spacedesk):");
-            Console.WriteLine("  1. En el iPad abre la app 'spacedesk' (NO abras Safari) y toca Connect por USB.");
-            Console.WriteLine("  2. El monitor se abrira AUTOMATICAMENTE a pantalla completa en tu iPad.");
-            Console.WriteLine("  3. Presiona la tecla [I] aqui en cualquier momento para reenviarlo al iPad.");
+            Console.WriteLine("  ATAJOS RAPIDOS EN CONSOLA:");
+            Console.WriteLine("  - Tecla [I]: Enviar ventana a pantalla Spacedesk (iPad).");
+            Console.WriteLine("  - Tecla [A]: Conectar Android por cable USB via ADB (60 FPS en 127.0.0.1).");
             Console.WriteLine("");
-            Console.WriteLine("  Direcciones activas:");
-            Console.WriteLine("  [USB Spacedesk / Local] -> http://127.0.0.1:" + port + "/");
+            Console.WriteLine("  Direcciones activas (Safari iPad / Chrome o Brave en Android):");
+            Console.WriteLine("  [USB ADB / Spacedesk / Local] -> http://127.0.0.1:" + port + "/");
             List<EndpointEntry> eps = GetLocalEndpoints(true);
             for (int i = 0; i < eps.Count; i++)
             {
@@ -644,6 +652,48 @@ namespace PcMonitor
                         return;
                     }
 
+                    if (path == "/manifest.webmanifest")
+                    {
+                        string mfPath = Path.Combine(_webRoot, "manifest.webmanifest");
+                        if (File.Exists(mfPath))
+                        {
+                            SendResponse(stream, "200 OK", "application/manifest+json; charset=utf-8", File.ReadAllBytes(mfPath), method == "HEAD", true, null);
+                        }
+                        else
+                        {
+                            SendResponse(stream, "404 Not Found", "text/plain; charset=utf-8", Encoding.UTF8.GetBytes("manifest not found"), method == "HEAD", false, null);
+                        }
+                        return;
+                    }
+
+                    if (path == "/icon.svg" || path == "/favicon.ico")
+                    {
+                        string icPath = Path.Combine(_webRoot, "icon.svg");
+                        if (File.Exists(icPath))
+                        {
+                            SendResponse(stream, "200 OK", "image/svg+xml; charset=utf-8", File.ReadAllBytes(icPath), method == "HEAD", true, null);
+                        }
+                        else
+                        {
+                            SendResponse(stream, "404 Not Found", "text/plain; charset=utf-8", Encoding.UTF8.GetBytes("icon not found"), method == "HEAD", false, null);
+                        }
+                        return;
+                    }
+
+                    if (path == "/sw.js")
+                    {
+                        string swPath = Path.Combine(_webRoot, "sw.js");
+                        if (File.Exists(swPath))
+                        {
+                            SendResponse(stream, "200 OK", "application/javascript; charset=utf-8", File.ReadAllBytes(swPath), method == "HEAD", false, "Service-Worker-Allowed: /\r\n");
+                        }
+                        else
+                        {
+                            SendResponse(stream, "404 Not Found", "text/plain; charset=utf-8", Encoding.UTF8.GetBytes("sw not found"), method == "HEAD", false, null);
+                        }
+                        return;
+                    }
+
                     // All /api/* data and control endpoints below require authorization if PIN is active
                     if (!IsAuthorized(reqHeaders))
                     {
@@ -772,7 +822,7 @@ namespace PcMonitor
             headers.Append("Referrer-Policy: no-referrer\r\n");
             if (contentType.StartsWith("text/html", StringComparison.OrdinalIgnoreCase))
             {
-                headers.Append("Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'\r\n");
+                headers.Append("Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; frame-ancestors 'none'\r\n");
             }
             if (!string.IsNullOrEmpty(extraHeader))
             {
@@ -1941,6 +1991,7 @@ namespace PcMonitor
             if (combined.IndexOf("apple mobile", StringComparison.Ordinal) >= 0 ||
                 combined.IndexOf("iphone", StringComparison.Ordinal) >= 0 ||
                 combined.IndexOf("ipad", StringComparison.Ordinal) >= 0 ||
+                combined.IndexOf("android", StringComparison.Ordinal) >= 0 ||
                 combined.IndexOf("rndis", StringComparison.Ordinal) >= 0 ||
                 combined.IndexOf("remote ndis", StringComparison.Ordinal) >= 0 ||
                 combined.IndexOf("usb", StringComparison.Ordinal) >= 0 ||
@@ -1949,7 +2000,9 @@ namespace PcMonitor
             {
                 return true;
             }
-            if (!string.IsNullOrEmpty(ip) && ip.StartsWith("172.20.10.", StringComparison.Ordinal))
+            if (!string.IsNullOrEmpty(ip) &&
+                (ip.StartsWith("172.20.10.", StringComparison.Ordinal) ||
+                 ip.StartsWith("192.168.42.", StringComparison.Ordinal)))
             {
                 return true;
             }
@@ -2036,7 +2089,8 @@ namespace PcMonitor
                 {
                     if (IPAddress.IsLoopback(localEp.Address)) return "USB-Local";
                     string localIp = localEp.Address.ToString();
-                    if (localIp.StartsWith("172.20.10.", StringComparison.Ordinal)) return "USB";
+                    if (localIp.StartsWith("172.20.10.", StringComparison.Ordinal) ||
+                        localIp.StartsWith("192.168.42.", StringComparison.Ordinal)) return "USB";
                     lock (_usbLock)
                     {
                         if (_usbIps.Contains(localIp)) return "USB";
@@ -2069,7 +2123,7 @@ namespace PcMonitor
                             announcedUsb.Add(ep.Ip);
                             Console.WriteLine("");
                             Console.WriteLine("  [USB DETECTADO] " + ep.AdapterName);
-                            Console.WriteLine("  -> Abre por cable en tu iPad: http://" + ep.Ip + ":" + _serverPort + "/");
+                            Console.WriteLine("  -> Abre por cable en tu iPad o Android: http://" + ep.Ip + ":" + _serverPort + "/");
                             Console.WriteLine("");
                         }
                     }
@@ -2390,6 +2444,157 @@ namespace PcMonitor
             }
         }
 
+        // ==================== Android ADB USB Reverse Tunnel (60 FPS over USB) ====================
+        static string FindAdbExecutable()
+        {
+            try
+            {
+                string envAdb = Environment.GetEnvironmentVariable("ADB_PATH");
+                if (!string.IsNullOrEmpty(envAdb) && File.Exists(envAdb)) return envAdb;
+
+                string localApp = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+                string userProf = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+                string baseDir = AppDomain.CurrentDomain.BaseDirectory;
+
+                string[] candidates = new string[]
+                {
+                    Path.Combine(baseDir, @"platform-tools\adb.exe"),
+                    Path.Combine(baseDir, @"..\xiaomi-diag\platform-tools\adb.exe"),
+                    Path.Combine(localApp, @"Android\Sdk\platform-tools\adb.exe"),
+                    Path.Combine(userProf, @"scoop\apps\adb\current\platform-tools\adb.exe"),
+                    @"C:\Android\platform-tools\adb.exe"
+                };
+
+                for (int i = 0; i < candidates.Length; i++)
+                {
+                    try
+                    {
+                        string full = Path.GetFullPath(candidates[i]);
+                        if (File.Exists(full)) return full;
+                    }
+                    catch { }
+                }
+
+                string pathEnv = Environment.GetEnvironmentVariable("PATH") ?? "";
+                string[] dirs = pathEnv.Split(';');
+                for (int i = 0; i < dirs.Length; i++)
+                {
+                    string d = (dirs[i] ?? "").Trim();
+                    if (string.IsNullOrEmpty(d)) continue;
+                    try
+                    {
+                        string p = Path.Combine(d, "adb.exe");
+                        if (File.Exists(p)) return p;
+                    }
+                    catch { }
+                }
+            }
+            catch { }
+            return "";
+        }
+
+        static string RunAdbCommand(string adbExe, string arguments, int timeoutMs)
+        {
+            try
+            {
+                ProcessStartInfo psi = new ProcessStartInfo();
+                psi.FileName = adbExe;
+                psi.Arguments = arguments;
+                psi.UseShellExecute = false;
+                psi.CreateNoWindow = true;
+                psi.RedirectStandardOutput = true;
+                psi.RedirectStandardError = true;
+                using (Process p = Process.Start(psi))
+                {
+                    string stdout = p.StandardOutput.ReadToEnd();
+                    p.WaitForExit(timeoutMs);
+                    return stdout ?? "";
+                }
+            }
+            catch
+            {
+                return "";
+            }
+        }
+
+        static int SetupAndroidUsbTunnel(bool openBrowserOnPhone, HashSet<string> alreadyBridged, bool verboseWhenEmpty)
+        {
+            string adbExe = FindAdbExecutable();
+            if (string.IsNullOrEmpty(adbExe))
+            {
+                if (verboseWhenEmpty)
+                {
+                    Console.WriteLine("  [ANDROID USB] No se encontro adb.exe. Usa Wi-Fi, Anclaje USB (RNDIS) o instala Android Platform Tools.");
+                }
+                return 0;
+            }
+
+            string devOut = RunAdbCommand(adbExe, "devices", 4500);
+            string[] lines = devOut.Split(new char[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+            int connected = 0;
+            HashSet<string> activeNow = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            for (int i = 0; i < lines.Length; i++)
+            {
+                string ln = lines[i].Trim();
+                if (ln.StartsWith("List of devices", StringComparison.OrdinalIgnoreCase) || ln.StartsWith("*"))
+                    continue;
+
+                string[] cols = ln.Split(new char[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+                if (cols.Length >= 2 && string.Equals(cols[1], "device", StringComparison.OrdinalIgnoreCase))
+                {
+                    string serial = cols[0];
+                    activeNow.Add(serial);
+                    connected++;
+
+                    bool isNew = (alreadyBridged == null) || !alreadyBridged.Contains(serial);
+                    if (isNew)
+                    {
+                        RunAdbCommand(adbExe, "-s " + serial + " reverse tcp:" + _serverPort + " tcp:" + _serverPort, 4000);
+                        if (alreadyBridged != null) alreadyBridged.Add(serial);
+                        Console.WriteLine("");
+                        Console.WriteLine("  [ANDROID USB ADB] Tunel USB 60 FPS activo en dispositivo '" + serial + "'");
+                        Console.WriteLine("  -> URL USB en Android: http://127.0.0.1:" + _serverPort + "/");
+                        if (openBrowserOnPhone)
+                        {
+                            RunAdbCommand(adbExe, "-s " + serial + " shell am start -a android.intent.action.VIEW -d http://127.0.0.1:" + _serverPort + "/", 4000);
+                            Console.WriteLine("  -> Monitor abierto automaticamente en el navegador de tu Android!");
+                        }
+                    }
+                }
+                else if (cols.Length >= 2 && string.Equals(cols[1], "unauthorized", StringComparison.OrdinalIgnoreCase) && verboseWhenEmpty)
+                {
+                    Console.WriteLine("  [ANDROID USB] Dispositivo '" + cols[0] + "' detectado pero pendiente de autorizar Depuracion USB en su pantalla.");
+                }
+            }
+
+            if (alreadyBridged != null)
+            {
+                alreadyBridged.IntersectWith(activeNow);
+            }
+
+            if (connected == 0 && verboseWhenEmpty)
+            {
+                Console.WriteLine("  [ANDROID USB] No hay telefonos/tablets Android con Depuracion USB conectados en este momento.");
+            }
+            return connected;
+        }
+
+        static void AndroidAdbWatcherLoop()
+        {
+            HashSet<string> bridged = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            SetupAndroidUsbTunnel(true, bridged, true);
+            while (_running)
+            {
+                Thread.Sleep(4000);
+                try
+                {
+                    SetupAndroidUsbTunnel(true, bridged, false);
+                }
+                catch { }
+            }
+        }
+
         static void ConsoleShortcutLoop()
         {
             while (_running)
@@ -2411,6 +2616,10 @@ namespace PcMonitor
                             {
                                 Console.WriteLine("  [AVISO] Aún no se detecta la pantalla de Spacedesk. Abre 'spacedesk' en el iPad y toca Connect.");
                             }
+                        }
+                        else if (key.Key == ConsoleKey.A)
+                        {
+                            SetupAndroidUsbTunnel(true, null, true);
                         }
                     }
                 }

@@ -1,0 +1,21 @@
+{
+  "name": "PC & YouTube Music Monitor",
+  "short_name": "PC Monitor",
+  "description": "Monitor de recursos de PC y visualizador audiorítmico para Android e iPad",
+  "lang": "es-MX",
+  "start_url": "/",
+  "scope": "/",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#04060b",
+  "theme_color": "#04060b",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
