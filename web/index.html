@@ -377,9 +377,43 @@
       display: flex;
       -webkit-align-items: center;
       align-items: center;
-      margin-bottom: 8px;
+      padding: 4px 6px;
+      margin: -4px -6px 6px -6px;
+      border-radius: 12px;
+      cursor: pointer;
+      -webkit-user-select: none;
+      user-select: none;
       -webkit-flex-shrink: 0;
       flex-shrink: 0;
+      -webkit-transition: background-color 0.15s ease;
+      transition: background-color 0.15s ease;
+    }
+    .media-top:active {
+      background-color: rgba(56, 189, 248, 0.12);
+    }
+    .album-fs-badge {
+      position: absolute;
+      right: 4px;
+      bottom: 4px;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background-color: rgba(10, 16, 28, 0.78);
+      border: 1px solid rgba(125, 211, 252, 0.55);
+      color: #7dd3fc;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .album-fs-badge svg {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      -webkit-transform: translate(-50%, -50%);
+      transform: translate(-50%, -50%);
+      width: 13px;
+      height: 13px;
+      fill: currentColor;
+      display: block;
     }
     .album-wrap {
       position: relative;
@@ -822,27 +856,30 @@
       letter-spacing: 0.1px;
     }
     .expand-btn {
-      border: 1px solid #2b4366;
+      -webkit-appearance: none;
+      appearance: none;
+      position: relative;
+      border: 1px solid #33507a;
       background-color: #16263d;
       color: #38bdf8;
-      width: 24px;
-      height: 22px;
-      border-radius: 6px;
+      width: 30px;
+      height: 26px;
+      border-radius: 7px;
       margin-left: 5px;
       padding: 0;
       cursor: pointer;
-      display: -webkit-flex;
-      display: flex;
-      -webkit-align-items: center;
-      align-items: center;
-      -webkit-justify-content: center;
-      justify-content: center;
     }
     .expand-btn svg {
-      width: 13px;
-      height: 13px;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      -webkit-transform: translate(-50%, -50%);
+      transform: translate(-50%, -50%);
+      width: 15px;
+      height: 15px;
       fill: currentColor;
       display: block;
+      pointer-events: none;
     }
     .mini-seek-row {
       display: -webkit-flex;
@@ -1175,7 +1212,7 @@
       text-overflow: ellipsis;
     }
 
-    /* Floating compact meta for Galaxy & VU scenes */
+    /* Floating compact meta for Galaxy & VU scenes (stays above fixed playback bar) */
     .fs-floating-meta {
       position: absolute;
       left: 0;
@@ -1185,11 +1222,6 @@
       z-index: 4;
       pointer-events: none;
       display: none;
-      -webkit-transition: bottom 0.35s ease;
-      transition: bottom 0.35s ease;
-    }
-    .fs-overlay.zen-hide .fs-floating-meta {
-      bottom: 36px;
     }
 
     /* Scene 3: Live Karaoke Lyrics Stage */
@@ -1203,12 +1235,11 @@
       display: none;
       -webkit-align-items: center;
       align-items: center;
-      -webkit-transition: top 0.35s ease, bottom 0.35s ease;
-      transition: top 0.35s ease, bottom 0.35s ease;
+      -webkit-transition: top 0.35s ease;
+      transition: top 0.35s ease;
     }
     .fs-overlay.zen-hide .fs-lyrics-stage {
       top: 52px;
-      bottom: 54px;
     }
     .fs-lyrics-stage.show {
       display: -webkit-flex;
@@ -1321,7 +1352,7 @@
       padding-top: 70px;
     }
 
-    /* Bottom Transport Deck */
+    /* Bottom Transport Deck (Always visible in Full-Screen) */
     .fs-bottombar {
       position: absolute;
       left: 0;
@@ -1334,17 +1365,6 @@
       z-index: 10;
       background: -webkit-linear-gradient(bottom, rgba(4,6,11,0.92), rgba(4,6,11,0));
       background: linear-gradient(to top, rgba(4,6,11,0.92), rgba(4,6,11,0));
-      -webkit-transition: opacity 0.35s ease, -webkit-transform 0.35s ease;
-      transition: opacity 0.35s ease, transform 0.35s ease;
-    }
-    .fs-overlay.zen-hide .fs-bottombar {
-      opacity: 0;
-      pointer-events: none;
-      -webkit-transform: translateY(20px);
-      transform: translateY(20px);
-    }
-    .fs-overlay.zen-hide .fs-bottombar * {
-      pointer-events: none !important;
     }
     .fs-seek-row {
       display: -webkit-flex;
@@ -1917,7 +1937,7 @@
       }
       .fs-overlay.zen-hide .fs-lyrics-stage {
         top: 42px;
-        bottom: 44px;
+        bottom: 156px;
       }
       .fs-lyr-left {
         width: 100%;
@@ -2095,7 +2115,7 @@
       }
       .fs-overlay.zen-hide .fs-lyrics-stage {
         top: 24px;
-        bottom: 24px;
+        bottom: 94px;
       }
       .fs-lyr-cover {
         width: 104px;
@@ -2220,10 +2240,13 @@
         </div>
       </div>
       <div class="widget-body">
-        <div class="media-top">
-          <div id="albumWrap" class="album-wrap" onclick="openFullScreen()" title="Toca para pantalla completa" style="cursor:pointer;">
+        <div id="mediaAlbumArea" class="media-top" role="button" tabindex="0" title="Toca el &aacute;lbum o la canci&oacute;n para pantalla completa">
+          <div id="albumWrap" class="album-wrap">
             <img id="albumImg" class="album-img" alt="Cover">
             <div id="albumPlaceholder" class="album-placeholder">&#9835;</div>
+            <div class="album-fs-badge">
+              <svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+            </div>
           </div>
           <div class="track-info">
             <div id="trackTitle" class="track-title">Nada reproduci&eacute;ndose</div>
@@ -2874,8 +2897,19 @@
         return { x: e.clientX, y: e.clientY };
       }
 
+      function isInteractiveHeaderTarget(node) {
+        var cur = node;
+        while (cur && cur !== document.body) {
+          var tag = (cur.tagName || "").toUpperCase();
+          if (tag === "BUTTON" || tag === "INPUT" || tag === "A") return true;
+          if (cur.className && typeof cur.className === "string" && cur.className.indexOf("widget-head") !== -1) break;
+          cur = cur.parentNode;
+        }
+        return false;
+      }
+
       function startOp(e, mode, widgetId) {
-        if (e.target && e.target.tagName === "BUTTON") return;
+        if (isInteractiveHeaderTarget(e.target)) return;
         if (e.cancelable) e.preventDefault();
         var pt = getPoint(e);
         var st = layoutState[widgetId];
@@ -3411,7 +3445,7 @@
         hit.addEventListener("touchstart", function (e) {
           if (mediaDurSec <= 0) return;
           seekDragging = true;
-          wakeZenHud();
+          if (!isZenHidden()) wakeZenHud();
           if (e.cancelable) e.preventDefault();
           updateTimelineBars(calcSec(e));
         }, { passive: false });
@@ -3448,7 +3482,7 @@
       }
 
       window.sendMediaCmd = function (action) {
-        wakeZenHud();
+        if (!isZenHidden()) wakeZenHud();
         var xhr = new XMLHttpRequest();
         xhr.open("POST", "/api/media/cmd?action=" + encodeURIComponent(action) + "&t=" + new Date().getTime(), true);
         xhr.setRequestHeader("X-Monitor-Client", "1");
@@ -3494,7 +3528,7 @@
       }
 
       window.toggleMute = function () {
-        wakeZenHud();
+        if (!isZenHidden()) wakeZenHud();
         var xhr = new XMLHttpRequest();
         xhr.open("POST", "/api/volume?mute=toggle&t=" + new Date().getTime(), true);
         xhr.setRequestHeader("X-Monitor-Client", "1");
@@ -3511,8 +3545,8 @@
 
       function bindVolSlider(sliderEl) {
         if (!sliderEl) return;
-        sliderEl.addEventListener("touchstart", function () { volDragging = true; wakeZenHud(); }, false);
-        sliderEl.addEventListener("mousedown", function () { volDragging = true; wakeZenHud(); }, false);
+        sliderEl.addEventListener("touchstart", function () { volDragging = true; if (!isZenHidden()) wakeZenHud(); }, false);
+        sliderEl.addEventListener("mousedown", function () { volDragging = true; if (!isZenHidden()) wakeZenHud(); }, false);
         sliderEl.addEventListener("input", function () {
           setText("volPct", sliderEl.value + "%");
           setText("fsVolPct", sliderEl.value + "%");
@@ -5288,7 +5322,7 @@
         else if (fsScene === 4) {
           var padPureX = Math.round(w * 0.05);
           var pureTop = isZenHidden() ? 58 : 224;
-          var pureBot = isZenHidden() ? 104 : 210;
+          var pureBot = 210;
           var pureH = h - pureTop - pureBot;
           renderCustomVisualizer(fsCtx, padPureX, pureTop, w - padPureX * 2, Math.max(160, pureH), active, vizMode, fsBarGrad);
         }
@@ -5637,6 +5671,34 @@
           } catch (e) {}
         }, false);
       }
+
+      // Reliable touch + click handler on the entire Album + Track area (iOS 12 safe even while album scales to beat)
+      (function () {
+        var albumArea = document.getElementById("mediaAlbumArea");
+        if (!albumArea) return;
+        var aStartX = 0, aStartY = 0, aStartMs = 0, lastAlbumTapOpenMs = 0;
+        albumArea.addEventListener("touchstart", function (e) {
+          if (e.touches && e.touches.length === 1) {
+            aStartX = e.touches[0].clientX;
+            aStartY = e.touches[0].clientY;
+            aStartMs = Date.now();
+          }
+        }, { passive: true });
+        albumArea.addEventListener("touchend", function (e) {
+          if (!e.changedTouches || !e.changedTouches.length) return;
+          var dx = Math.abs(e.changedTouches[0].clientX - aStartX);
+          var dy = Math.abs(e.changedTouches[0].clientY - aStartY);
+          var dt = Date.now() - aStartMs;
+          if (dx < 18 && dy < 18 && dt < 600) {
+            lastAlbumTapOpenMs = Date.now();
+            window.openFullScreen();
+          }
+        }, false);
+        albumArea.addEventListener("click", function () {
+          if (Date.now() - lastAlbumTapOpenMs < 550) return;
+          window.openFullScreen();
+        }, false);
+      })();
 
       loadVizPrefs();
       applyEcoUI();
