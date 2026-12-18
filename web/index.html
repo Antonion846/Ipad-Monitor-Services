@@ -635,24 +635,49 @@
       margin-right: 5px;
       border: 1px solid rgba(255,255,255,0.6);
     }
-    .fs-style-bar {
+    /* Top Full-Screen HUD Stack (Scenes + Visual Styles + Large Color Swatches) */
+    .fs-top-hud {
       position: absolute;
-      top: 58px;
+      top: 0;
       left: 0;
       right: 0;
+      z-index: 15;
+      padding: 12px 16px 16px 16px;
+      padding-top: calc(12px + constant(safe-area-inset-top));
+      padding-top: calc(12px + env(safe-area-inset-top));
+      background: -webkit-linear-gradient(top, rgba(4, 7, 14, 0.96) 0%, rgba(4, 7, 14, 0.88) 74%, rgba(4, 7, 14, 0) 100%);
+      background: linear-gradient(to bottom, rgba(4, 7, 14, 0.96) 0%, rgba(4, 7, 14, 0.88) 74%, rgba(4, 7, 14, 0) 100%);
+      pointer-events: none;
+      -webkit-transition: opacity 0.35s ease, -webkit-transform 0.35s ease;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .fs-overlay.zen-hide .fs-top-hud {
+      opacity: 0;
+      pointer-events: none;
+      -webkit-transform: translateY(-22px);
+      transform: translateY(-22px);
+    }
+    .fs-overlay.zen-hide .fs-top-hud * {
+      pointer-events: none !important;
+    }
+    .fs-scenes-bar {
       display: -webkit-flex;
       display: flex;
       -webkit-align-items: center;
       align-items: center;
       -webkit-justify-content: center;
       justify-content: center;
-      z-index: 10;
-      pointer-events: auto;
-      -webkit-transition: opacity 0.35s ease;
-      transition: opacity 0.35s ease;
+      margin-top: 8px;
+      pointer-events: none;
     }
-    .fs-overlay.zen-hide .fs-style-bar {
-      opacity: 0;
+    .fs-style-bar {
+      display: -webkit-flex;
+      display: flex;
+      -webkit-align-items: center;
+      align-items: center;
+      -webkit-justify-content: center;
+      justify-content: center;
+      margin-top: 8px;
       pointer-events: none;
     }
     .fs-style-inner {
@@ -664,55 +689,129 @@
       flex-wrap: wrap;
       -webkit-justify-content: center;
       justify-content: center;
-      background-color: rgba(10, 15, 25, 0.86);
-      border: 1px solid rgba(46, 66, 97, 0.68);
-      border-radius: 999px;
-      padding: 4px 10px;
-      max-width: 96%;
+      background-color: rgba(11, 17, 29, 0.94);
+      border: 1px solid #304769;
+      border-radius: 18px;
+      padding: 7px 10px;
+      max-width: 960px;
+      pointer-events: auto;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+    }
+    .fs-viz-switcher {
+      display: -webkit-flex;
+      display: flex;
+      -webkit-align-items: center;
+      align-items: center;
+      pointer-events: auto;
     }
     .fs-viz-nav {
       -webkit-appearance: none;
       appearance: none;
       position: relative;
-      border: 1px solid #2b4263;
-      background-color: #162438;
-      color: #93c5fd;
+      border: 1.5px solid #38557d;
+      background-color: #16263d;
+      color: #7dd3fc;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      padding: 0;
+      cursor: pointer;
+      margin: 0 5px;
+      -webkit-flex-shrink: 0;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.42);
+    }
+    .fs-viz-nav svg {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      -webkit-transform: translate(-50%, -50%);
+      transform: translate(-50%, -50%);
       width: 24px;
       height: 24px;
-      border-radius: 50%;
-      font-size: 10px;
-      font-weight: 800;
-      line-height: 22px;
-      text-align: center;
-      padding: 0;
-      cursor: pointer;
-      margin-right: 4px;
+      fill: currentColor;
+      display: block;
+      pointer-events: none;
+    }
+    .fs-viz-nav:active {
+      opacity: 0.8;
+      -webkit-transform: scale(0.93);
+      transform: scale(0.93);
     }
     .fs-viz-pill {
-      border: 1px solid #2b4263;
-      background-color: #162438;
-      color: #e2e8f0;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 10px;
+      -webkit-appearance: none;
+      appearance: none;
+      border: 1.5px solid #3b5f8f;
+      background-color: #15253c;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      height: 44px;
+      min-width: 176px;
+      padding: 0 18px;
       border-radius: 999px;
       cursor: pointer;
-      margin-right: 4px;
+      margin: 0 2px;
+      -webkit-flex-shrink: 0;
+      flex-shrink: 0;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.42);
+    }
+    .fs-viz-pill:active {
+      background-color: #1e3554;
     }
     .fs-swatch {
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      border: 2px solid rgba(255,255,255,0.28);
-      margin: 2px 2.5px;
+      -webkit-appearance: none;
+      appearance: none;
+      display: -webkit-inline-flex;
+      display: inline-flex;
+      -webkit-align-items: center;
+      align-items: center;
+      -webkit-justify-content: flex-start;
+      justify-content: flex-start;
+      min-width: 120px;
+      height: 40px;
+      padding: 0 12px 0 8px;
+      margin: 4px;
+      border-radius: 999px;
+      border: 1.5px solid #334d73;
+      background-color: #162338;
+      color: #eef4fc;
+      font-size: 13px;
+      font-weight: 700;
       cursor: pointer;
-      padding: 0;
+      -webkit-flex-shrink: 0;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.38);
+      -webkit-transition: border-color 0.18s ease, background-color 0.18s ease, -webkit-transform 0.18s ease;
+      transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.18s ease;
+    }
+    .fs-swatch:active {
+      -webkit-transform: scale(0.95);
+      transform: scale(0.95);
     }
     .fs-swatch.active {
-      border-color: #ffffff;
-      -webkit-transform: scale(1.18);
-      transform: scale(1.18);
-      box-shadow: 0 0 10px rgba(255,255,255,0.55);
+      background-color: #233b5e;
+      border: 2px solid #ffffff;
+      color: #ffffff;
+      -webkit-transform: scale(1.04);
+      transform: scale(1.04);
+      box-shadow: 0 0 14px rgba(255, 255, 255, 0.40);
+    }
+    .fs-swatch-dot {
+      display: inline-block;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      margin-right: 8px;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      -webkit-flex-shrink: 0;
+      flex-shrink: 0;
+      box-shadow: 0 0 6px rgba(0, 0, 0, 0.45);
+    }
+    .fs-swatch-lbl {
+      white-space: nowrap;
+      line-height: 1;
+      letter-spacing: 0.1px;
     }
     .expand-btn {
       border: 1px solid #2b4366;
@@ -809,31 +908,17 @@
       z-index: 1;
     }
 
-    /* Top HUD */
+    /* Top HUD Row 1 */
     .fs-topbar {
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      padding: 14px 18px 10px 18px;
-      padding-top: calc(12px + env(safe-area-inset-top));
       display: -webkit-flex;
       display: flex;
       -webkit-align-items: center;
       align-items: center;
       -webkit-justify-content: space-between;
       justify-content: space-between;
-      z-index: 10;
-      background: -webkit-linear-gradient(top, rgba(4,6,11,0.86), rgba(4,6,11,0));
-      background: linear-gradient(to bottom, rgba(4,6,11,0.86), rgba(4,6,11,0));
-      -webkit-transition: opacity 0.35s ease, -webkit-transform 0.35s ease;
-      transition: opacity 0.35s ease, transform 0.35s ease;
-    }
-    .fs-overlay.zen-hide .fs-topbar {
-      opacity: 0;
-      pointer-events: none;
-      -webkit-transform: translateY(-16px);
-      transform: translateY(-16px);
+      -webkit-flex-wrap: wrap;
+      flex-wrap: wrap;
+      pointer-events: auto;
     }
     .fs-hud-group {
       display: -webkit-flex;
@@ -842,72 +927,96 @@
       align-items: center;
     }
     .fs-pill {
-      background-color: rgba(16, 23, 36, 0.82);
-      border: 1px solid rgba(56, 78, 112, 0.55);
-      color: #dbe7f7;
-      font-size: 12px;
+      background-color: rgba(16, 25, 40, 0.92);
+      border: 1px solid rgba(68, 96, 138, 0.68);
+      color: #e6effc;
+      font-size: 13px;
       font-weight: 700;
-      padding: 6px 11px;
+      padding: 8px 13px;
       border-radius: 999px;
-      margin-right: 7px;
+      margin-right: 8px;
       font-variant-numeric: tabular-nums;
     }
     .fs-pill.accent {
       color: #fde047;
-      border-color: rgba(253, 224, 71, 0.38);
+      border-color: rgba(253, 224, 71, 0.48);
     }
     .fs-scenes {
       display: -webkit-flex;
       display: flex;
-      background-color: rgba(12, 18, 29, 0.88);
-      border: 1px solid #24354f;
-      border-radius: 12px;
-      padding: 3px;
+      -webkit-flex-wrap: wrap;
+      flex-wrap: wrap;
+      -webkit-justify-content: center;
+      justify-content: center;
+      background-color: rgba(11, 17, 29, 0.94);
+      border: 1px solid #304769;
+      border-radius: 16px;
+      padding: 5px 6px;
+      pointer-events: auto;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48);
     }
     .fs-scene-btn {
-      border: 0;
-      background: transparent;
-      color: #8fa3bf;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 6px 9px;
-      border-radius: 9px;
+      -webkit-appearance: none;
+      appearance: none;
+      border: 1px solid #2b4162;
+      background-color: #162337;
+      color: #dbe7f7;
+      font-size: 14px;
+      font-weight: 800;
+      min-height: 42px;
+      padding: 8px 15px;
+      margin: 3px 4px;
+      border-radius: 11px;
       cursor: pointer;
       white-space: nowrap;
+      -webkit-flex-shrink: 0;
+      flex-shrink: 0;
+    }
+    .fs-scene-btn:active {
+      -webkit-transform: scale(0.95);
+      transform: scale(0.95);
     }
     .fs-scene-btn.active {
-      background-color: #1f334f;
+      background-color: #2563eb;
+      border-color: #93c5fd;
       color: #ffffff;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.48);
     }
     .fs-action-btn {
-      border: 1px solid #283b57;
-      background-color: rgba(16, 24, 38, 0.88);
-      color: #cbd5e1;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 7px 12px;
-      border-radius: 10px;
-      margin-left: 7px;
+      -webkit-appearance: none;
+      appearance: none;
+      border: 1.5px solid #344d70;
+      background-color: rgba(17, 27, 43, 0.94);
+      color: #e2e8f0;
+      font-size: 13px;
+      font-weight: 800;
+      height: 42px;
+      padding: 0 14px;
+      border-radius: 12px;
+      margin-left: 8px;
       cursor: pointer;
+      -webkit-flex-shrink: 0;
+      flex-shrink: 0;
     }
     .fs-action-btn.active {
       border-color: #38bdf8;
-      color: #38bdf8;
-      background-color: rgba(20, 44, 71, 0.9);
+      color: #7dd3fc;
+      background-color: rgba(18, 46, 77, 0.95);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
     }
     .fs-action-btn.exit {
-      background-color: rgba(58, 19, 32, 0.88);
-      border-color: #7a2840;
-      color: #fda4af;
+      background-color: rgba(76, 22, 39, 0.94);
+      border-color: #be123c;
+      color: #fecdd3;
     }
 
     /* Scene 0: Vinyl + Cover Centerpiece */
     .fs-vinyl-stage {
       position: absolute;
-      top: 64px;
+      top: 60px;
       left: 0;
       right: 0;
-      bottom: 240px;
+      bottom: 128px;
       z-index: 4;
       display: -webkit-flex;
       display: flex;
@@ -918,6 +1027,14 @@
       -webkit-justify-content: center;
       justify-content: center;
       pointer-events: none;
+      -webkit-transform: translateY(68px);
+      transform: translateY(68px);
+      -webkit-transition: -webkit-transform 0.35s ease;
+      transition: transform 0.35s ease;
+    }
+    .fs-overlay.zen-hide .fs-vinyl-stage {
+      -webkit-transform: translateY(0);
+      transform: translateY(0);
     }
     .fs-turntable {
       position: relative;
@@ -1060,19 +1177,30 @@
       z-index: 4;
       pointer-events: none;
       display: none;
+      -webkit-transition: bottom 0.35s ease;
+      transition: bottom 0.35s ease;
+    }
+    .fs-overlay.zen-hide .fs-floating-meta {
+      bottom: 36px;
     }
 
     /* Scene 3: Live Karaoke Lyrics Stage */
     .fs-lyrics-stage {
       position: absolute;
-      top: 66px;
+      top: 222px;
       left: 24px;
       right: 24px;
-      bottom: 134px;
+      bottom: 132px;
       z-index: 6;
       display: none;
       -webkit-align-items: center;
       align-items: center;
+      -webkit-transition: top 0.35s ease, bottom 0.35s ease;
+      transition: top 0.35s ease, bottom 0.35s ease;
+    }
+    .fs-overlay.zen-hide .fs-lyrics-stage {
+      top: 52px;
+      bottom: 54px;
     }
     .fs-lyrics-stage.show {
       display: -webkit-flex;
@@ -1203,6 +1331,9 @@
       pointer-events: none;
       -webkit-transform: translateY(20px);
       transform: translateY(20px);
+    }
+    .fs-overlay.zen-hide .fs-bottombar * {
+      pointer-events: none !important;
     }
     .fs-seek-row {
       display: -webkit-flex;
@@ -1345,22 +1476,26 @@
     }
     .fs-toast {
       position: absolute;
-      top: 76px;
+      top: 236px;
       left: 50%;
       -webkit-transform: translateX(-50%);
       transform: translateX(-50%);
-      background-color: rgba(15, 23, 38, 0.92);
-      border: 1px solid #38bdf8;
+      background-color: rgba(15, 23, 38, 0.95);
+      border: 1.5px solid #38bdf8;
       color: #f8fafc;
-      font-size: 13px;
-      font-weight: 700;
-      padding: 7px 16px;
+      font-size: 14px;
+      font-weight: 800;
+      padding: 8px 18px;
       border-radius: 999px;
-      z-index: 20;
+      z-index: 25;
       opacity: 0;
       pointer-events: none;
-      -webkit-transition: opacity 0.25s ease;
-      transition: opacity 0.25s ease;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      -webkit-transition: opacity 0.25s ease, top 0.3s ease;
+      transition: opacity 0.25s ease, top 0.3s ease;
+    }
+    .fs-overlay.zen-hide .fs-toast {
+      top: 32px;
     }
     .fs-toast.show {
       opacity: 1;
@@ -1949,49 +2084,89 @@
     <canvas id="fsCanvas" class="fs-canvas"></canvas>
     <div id="fsToast" class="fs-toast"></div>
 
-    <!-- Top Floating HUD -->
-    <div id="fsTopBar" class="fs-topbar">
-      <div class="fs-hud-group">
-        <span id="fsClockPill" class="fs-pill">--:--</span>
-        <span id="fsBpmPill" class="fs-pill accent">&#9834; -- BPM</span>
+    <!-- Top Auto-Hiding Floating HUD (Large Touch Controls for iPad) -->
+    <div id="fsTopHud" class="fs-top-hud">
+      <div id="fsTopBar" class="fs-topbar">
+        <div class="fs-hud-group">
+          <span id="fsClockPill" class="fs-pill">--:--</span>
+          <span id="fsBpmPill" class="fs-pill accent">&#9834; -- BPM</span>
+        </div>
+
+        <div class="fs-viz-switcher">
+          <button class="fs-viz-nav" onclick="prevAudioViz()" title="Visualizaci&oacute;n anterior">
+            <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+          </button>
+          <button id="fsVizTypeBtn" class="fs-viz-pill" onclick="toggleAudioViz()">Estilo: LED</button>
+          <button class="fs-viz-nav" onclick="toggleAudioViz()" title="Siguiente visualizaci&oacute;n">
+            <svg viewBox="0 0 24 24"><path d="M8.59 16.59L10 18l6-6-6-6-1.41 1.41L13.17 12z"/></svg>
+          </button>
+        </div>
+
+        <div class="fs-hud-group">
+          <button id="fsZenBtn" class="fs-action-btn active" onclick="toggleZenMode()">Auto-ocultar: ON</button>
+          <button class="fs-action-btn exit" onclick="closeFullScreen()">&#10005; Salir</button>
+        </div>
       </div>
 
-      <div class="fs-scenes">
-        <button class="fs-scene-btn active" data-scene="0" onclick="setFsScene(0)">&#128191; Vinilo</button>
-        <button class="fs-scene-btn" data-scene="1" onclick="setFsScene(1)">&#127756; Galaxia</button>
-        <button class="fs-scene-btn" data-scene="2" onclick="setFsScene(2)">&#127899; V&uacute;metro</button>
-        <button class="fs-scene-btn" data-scene="3" onclick="setFsScene(3)">&#127908; Letras</button>
-        <button class="fs-scene-btn" data-scene="4" onclick="setFsScene(4)">&#10024; Visual</button>
-        <button class="fs-scene-btn" data-scene="5" onclick="setFsScene(5)">&#128300; T&uacute;nel</button>
-        <button class="fs-scene-btn" data-scene="6" onclick="setFsScene(6)">&#127760; Esfera</button>
+      <!-- Row 2: Large Scene / Stage Theme Buttons -->
+      <div class="fs-scenes-bar">
+        <div class="fs-scenes">
+          <button class="fs-scene-btn active" data-scene="0" onclick="setFsScene(0)">&#128191; Vinilo</button>
+          <button class="fs-scene-btn" data-scene="1" onclick="setFsScene(1)">&#127756; Galaxia</button>
+          <button class="fs-scene-btn" data-scene="2" onclick="setFsScene(2)">&#127899; V&uacute;metro</button>
+          <button class="fs-scene-btn" data-scene="3" onclick="setFsScene(3)">&#127908; Letras</button>
+          <button class="fs-scene-btn" data-scene="4" onclick="setFsScene(4)">&#10024; Visual</button>
+          <button class="fs-scene-btn" data-scene="5" onclick="setFsScene(5)">&#128300; T&uacute;nel</button>
+          <button class="fs-scene-btn" data-scene="6" onclick="setFsScene(6)">&#127760; Esfera</button>
+        </div>
       </div>
 
-      <div class="fs-hud-group">
-        <button id="fsZenBtn" class="fs-action-btn" onclick="toggleZenMode()">Zen</button>
-        <button class="fs-action-btn exit" onclick="closeFullScreen()">&#10005; Salir</button>
-      </div>
-    </div>
-
-    <!-- Visualization Type & Color Swatch Picker Bar -->
-    <div class="fs-style-bar">
-      <div class="fs-style-inner">
-        <button class="fs-viz-nav" onclick="prevAudioViz()" title="Visualizaci&oacute;n anterior">&#9664;</button>
-        <button id="fsVizTypeBtn" class="fs-viz-pill" onclick="toggleAudioViz()">Estilo: LED</button>
-        <button class="fs-viz-nav" onclick="toggleAudioViz()" title="Siguiente visualizaci&oacute;n" style="margin-right:8px;">&#9654;</button>
-        <button class="fs-swatch active" data-theme="0" onclick="setColorTheme(0)" title="Auto (Portada)" style="background:linear-gradient(135deg,#f43f5e,#38bdf8);"></button>
-        <button class="fs-swatch" data-theme="1" onclick="setColorTheme(1)" title="Ne&oacute;n Cyberpunk" style="background:linear-gradient(135deg,#f43f5e,#06b6d4);"></button>
-        <button class="fs-swatch" data-theme="2" onclick="setColorTheme(2)" title="Matrix Esmeralda" style="background:linear-gradient(135deg,#10b981,#a3e635);"></button>
-        <button class="fs-swatch" data-theme="3" onclick="setColorTheme(3)" title="Fuego Sunset" style="background:linear-gradient(135deg,#ef4444,#facc15);"></button>
-        <button class="fs-swatch" data-theme="4" onclick="setColorTheme(4)" title="Hielo Oc&eacute;ano" style="background:linear-gradient(135deg,#2563eb,#2dd4bf);"></button>
-        <button class="fs-swatch" data-theme="5" onclick="setColorTheme(5)" title="Synthwave Violeta" style="background:linear-gradient(135deg,#ec4899,#8b5cf6);"></button>
-        <button class="fs-swatch" data-theme="6" onclick="setColorTheme(6)" title="Oro Cl&aacute;sico" style="background:linear-gradient(135deg,#eab308,#d97706);"></button>
-        <button class="fs-swatch" data-theme="7" onclick="setColorTheme(7)" title="Aurora Boreal" style="background:linear-gradient(135deg,#2dd4bf,#a855f7);"></button>
-        <button class="fs-swatch" data-theme="8" onclick="setColorTheme(8)" title="Lava Volc&aacute;nica" style="background:linear-gradient(135deg,#ff1e56,#ffac41);"></button>
-        <button class="fs-swatch" data-theme="9" onclick="setColorTheme(9)" title="&Aacute;rtico Glaciar" style="background:linear-gradient(135deg,#67e8f9,#6366f1);"></button>
-        <button class="fs-swatch" data-theme="10" onclick="setColorTheme(10)" title="T&oacute;xico &Aacute;cido" style="background:linear-gradient(135deg,#a3e635,#9333ea);"></button>
-        <button class="fs-swatch" data-theme="11" onclick="setColorTheme(11)" title="Cereza Sakura" style="background:linear-gradient(135deg,#fb7185,#f472b6);"></button>
-        <button class="fs-swatch" data-theme="12" onclick="setColorTheme(12)" title="Cobre Vintage" style="background:linear-gradient(135deg,#fb923c,#9a3412);"></button>
-        <button class="fs-swatch" data-theme="13" onclick="setColorTheme(13)" title="Arco&iacute;ris Camale&oacute;n" style="background:linear-gradient(135deg,#ef4444,#eab308,#22c55e,#38bdf8,#a855f7);"></button>
+      <!-- Row 3: Large High-Contrast Color Theme Buttons -->
+      <div class="fs-style-bar">
+        <div class="fs-style-inner">
+          <button class="fs-swatch active" data-theme="0" onclick="setColorTheme(0)" title="Auto (Portada)">
+            <span id="fsAutoSwatchDot" class="fs-swatch-dot" style="background-color:#f43f5e;background-image:-webkit-linear-gradient(315deg,#f43f5e,#38bdf8);background-image:linear-gradient(135deg,#f43f5e,#38bdf8);"></span><span class="fs-swatch-lbl">Portada</span>
+          </button>
+          <button class="fs-swatch" data-theme="1" onclick="setColorTheme(1)" title="Ne&oacute;n Cyberpunk">
+            <span class="fs-swatch-dot" style="background-color:#f43f5e;background-image:-webkit-linear-gradient(315deg,#f43f5e,#06b6d4);background-image:linear-gradient(135deg,#f43f5e,#06b6d4);"></span><span class="fs-swatch-lbl">Ne&oacute;n</span>
+          </button>
+          <button class="fs-swatch" data-theme="2" onclick="setColorTheme(2)" title="Matrix Esmeralda">
+            <span class="fs-swatch-dot" style="background-color:#10b981;background-image:-webkit-linear-gradient(315deg,#10b981,#a3e635);background-image:linear-gradient(135deg,#10b981,#a3e635);"></span><span class="fs-swatch-lbl">Matrix</span>
+          </button>
+          <button class="fs-swatch" data-theme="3" onclick="setColorTheme(3)" title="Fuego Sunset">
+            <span class="fs-swatch-dot" style="background-color:#ef4444;background-image:-webkit-linear-gradient(315deg,#ef4444,#facc15);background-image:linear-gradient(135deg,#ef4444,#facc15);"></span><span class="fs-swatch-lbl">Fuego</span>
+          </button>
+          <button class="fs-swatch" data-theme="4" onclick="setColorTheme(4)" title="Hielo Oc&eacute;ano">
+            <span class="fs-swatch-dot" style="background-color:#2563eb;background-image:-webkit-linear-gradient(315deg,#2563eb,#2dd4bf);background-image:linear-gradient(135deg,#2563eb,#2dd4bf);"></span><span class="fs-swatch-lbl">Oc&eacute;ano</span>
+          </button>
+          <button class="fs-swatch" data-theme="5" onclick="setColorTheme(5)" title="Synthwave Violeta">
+            <span class="fs-swatch-dot" style="background-color:#ec4899;background-image:-webkit-linear-gradient(315deg,#ec4899,#8b5cf6);background-image:linear-gradient(135deg,#ec4899,#8b5cf6);"></span><span class="fs-swatch-lbl">Synth</span>
+          </button>
+          <button class="fs-swatch" data-theme="6" onclick="setColorTheme(6)" title="Oro Cl&aacute;sico">
+            <span class="fs-swatch-dot" style="background-color:#eab308;background-image:-webkit-linear-gradient(315deg,#eab308,#d97706);background-image:linear-gradient(135deg,#eab308,#d97706);"></span><span class="fs-swatch-lbl">Oro</span>
+          </button>
+          <button class="fs-swatch" data-theme="7" onclick="setColorTheme(7)" title="Aurora Boreal">
+            <span class="fs-swatch-dot" style="background-color:#2dd4bf;background-image:-webkit-linear-gradient(315deg,#2dd4bf,#a855f7);background-image:linear-gradient(135deg,#2dd4bf,#a855f7);"></span><span class="fs-swatch-lbl">Aurora</span>
+          </button>
+          <button class="fs-swatch" data-theme="8" onclick="setColorTheme(8)" title="Lava Volc&aacute;nica">
+            <span class="fs-swatch-dot" style="background-color:#ff1e56;background-image:-webkit-linear-gradient(315deg,#ff1e56,#ffac41);background-image:linear-gradient(135deg,#ff1e56,#ffac41);"></span><span class="fs-swatch-lbl">Lava</span>
+          </button>
+          <button class="fs-swatch" data-theme="9" onclick="setColorTheme(9)" title="&Aacute;rtico Glaciar">
+            <span class="fs-swatch-dot" style="background-color:#67e8f9;background-image:-webkit-linear-gradient(315deg,#67e8f9,#6366f1);background-image:linear-gradient(135deg,#67e8f9,#6366f1);"></span><span class="fs-swatch-lbl">&Aacute;rtico</span>
+          </button>
+          <button class="fs-swatch" data-theme="10" onclick="setColorTheme(10)" title="T&oacute;xico &Aacute;cido">
+            <span class="fs-swatch-dot" style="background-color:#a3e635;background-image:-webkit-linear-gradient(315deg,#a3e635,#9333ea);background-image:linear-gradient(135deg,#a3e635,#9333ea);"></span><span class="fs-swatch-lbl">T&oacute;xico</span>
+          </button>
+          <button class="fs-swatch" data-theme="11" onclick="setColorTheme(11)" title="Cereza Sakura">
+            <span class="fs-swatch-dot" style="background-color:#fb7185;background-image:-webkit-linear-gradient(315deg,#fb7185,#f472b6);background-image:linear-gradient(135deg,#fb7185,#f472b6);"></span><span class="fs-swatch-lbl">Cereza</span>
+          </button>
+          <button class="fs-swatch" data-theme="12" onclick="setColorTheme(12)" title="Cobre Vintage">
+            <span class="fs-swatch-dot" style="background-color:#fb923c;background-image:-webkit-linear-gradient(315deg,#fb923c,#9a3412);background-image:linear-gradient(135deg,#fb923c,#9a3412);"></span><span class="fs-swatch-lbl">Cobre</span>
+          </button>
+          <button class="fs-swatch" data-theme="13" onclick="setColorTheme(13)" title="Arco&iacute;ris Camale&oacute;n">
+            <span class="fs-swatch-dot" style="background-color:#a855f7;background-image:-webkit-linear-gradient(315deg,#ef4444,#eab308,#22c55e,#38bdf8,#a855f7);background-image:linear-gradient(135deg,#ef4444,#eab308,#22c55e,#38bdf8,#a855f7);"></span><span class="fs-swatch-lbl">Arco&iacute;ris</span>
+          </button>
+        </div>
       </div>
     </div>
 
@@ -2798,6 +2973,14 @@
           var sIdx = parseInt(swatches[s].getAttribute("data-theme"), 10);
           swatches[s].className = (sIdx === colorThemeIdx) ? "fs-swatch active" : "fs-swatch";
         }
+        var autoDot = document.getElementById("fsAutoSwatchDot");
+        if (autoDot) {
+          var ac1 = rgbStr(albumPal1);
+          var ac2 = rgbStr(albumPal2);
+          autoDot.style.backgroundColor = ac1;
+          autoDot.style.backgroundImage = "-webkit-linear-gradient(315deg," + ac1 + "," + ac2 + ")";
+          autoDot.style.backgroundImage = "linear-gradient(135deg," + ac1 + "," + ac2 + ")";
+        }
 
         cachedAudioDirtyPalette = true;
         audioCanvasDirty = true;
@@ -3444,6 +3627,8 @@
         matrixDrops.push({ y: Math.random(), spd: 0.010 + Math.random() * 0.016, tail: 4 + Math.floor(Math.random() * 5) });
       }
 
+      var zenEnabled = true;
+
       function loadVizPrefs() {
         try {
           var raw = localStorage.getItem("pcMonitorVizPrefs_v1");
@@ -3454,6 +3639,9 @@
             }
             if (typeof p.viz === "number" && p.viz >= 0 && p.viz < VIZ_NAMES.length) {
               vizMode = p.viz;
+            }
+            if (typeof p.zenAuto === "boolean") {
+              zenEnabled = p.zenAuto;
             }
             if (isLocalUsbHost) {
               if (typeof p.usbEco === "boolean") ecoMode = p.usbEco;
@@ -3466,7 +3654,7 @@
 
       function saveVizPrefs() {
         try {
-          var payload = { theme: colorThemeIdx, viz: vizMode };
+          var payload = { theme: colorThemeIdx, viz: vizMode, zenAuto: zenEnabled };
           if (isLocalUsbHost) payload.usbEco = ecoMode;
           else payload.eco = ecoMode;
           localStorage.setItem("pcMonitorVizPrefs_v1", JSON.stringify(payload));
@@ -3671,9 +3859,32 @@
         });
       }
 
-      var zenEnabled = false;
+      var ZEN_HIDE_MS = 4500;
       var zenIdleTimer = null;
+      var singleTapHideTimer = null;
+      var lastHudWakeFromHiddenMs = 0;
       var toastTimer = null;
+
+      function isZenHidden() {
+        return !!(fsOverlayEl && fsOverlayEl.className.indexOf("zen-hide") !== -1);
+      }
+
+      function applyZenBtnUI() {
+        var btn = document.getElementById("fsZenBtn");
+        if (!btn) return;
+        btn.className = zenEnabled ? "fs-action-btn active" : "fs-action-btn";
+        btn.textContent = zenEnabled ? "Auto-ocultar: ON" : "Auto-ocultar: OFF";
+      }
+
+      function hideZenHudNow() {
+        if (!window.__fsOpen || !zenEnabled || seekDragging || volDragging) return;
+        if (zenIdleTimer) {
+          clearTimeout(zenIdleTimer);
+          zenIdleTimer = null;
+        }
+        fsOverlayEl.className = "fs-overlay open zen-hide";
+        wakeAudioLoop();
+      }
 
       function showFsToast(msg) {
         var t = document.getElementById("fsToast");
@@ -3681,27 +3892,33 @@
         t.textContent = msg;
         t.className = "fs-toast show";
         if (toastTimer) clearTimeout(toastTimer);
-        toastTimer = setTimeout(function () { t.className = "fs-toast"; }, 1300);
+        toastTimer = setTimeout(function () { t.className = "fs-toast"; }, 1350);
       }
 
       function wakeZenHud() {
         if (!window.__fsOpen) return;
+        var wasHidden = isZenHidden();
         fsOverlayEl.className = "fs-overlay open";
+        if (wasHidden) {
+          lastHudWakeFromHiddenMs = Date.now();
+          wakeAudioLoop();
+        }
         if (zenIdleTimer) clearTimeout(zenIdleTimer);
         if (zenEnabled) {
           zenIdleTimer = setTimeout(function () {
             if (window.__fsOpen && zenEnabled && !seekDragging && !volDragging) {
               fsOverlayEl.className = "fs-overlay open zen-hide";
+              wakeAudioLoop();
             }
-          }, 3600);
+          }, ZEN_HIDE_MS);
         }
       }
 
       window.toggleZenMode = function () {
         zenEnabled = !zenEnabled;
-        var btn = document.getElementById("fsZenBtn");
-        btn.className = zenEnabled ? "fs-action-btn active" : "fs-action-btn";
-        showFsToast(zenEnabled ? "Modo Zen activado (oculta controles)" : "Modo Zen desactivado");
+        saveVizPrefs();
+        applyZenBtnUI();
+        showFsToast(zenEnabled ? "Auto-ocultar activado (4.5 s)" : "Controles fijos en pantalla");
         wakeZenHud();
       };
 
@@ -3725,6 +3942,7 @@
       window.openFullScreen = function () {
         window.__fsOpen = true;
         fsW = 0; fsH = 0;
+        applyZenBtnUI();
         fsOverlayEl.className = "fs-overlay open";
         window.setFsScene(fsScene);
         updateTimelineBars();
@@ -3735,6 +3953,7 @@
       window.closeFullScreen = function () {
         window.__fsOpen = false;
         if (zenIdleTimer) clearTimeout(zenIdleTimer);
+        if (singleTapHideTimer) clearTimeout(singleTapHideTimer);
         fsOverlayEl.className = "fs-overlay";
         audioCanvasDirty = true;
         redrawAllSparklines();
@@ -3743,8 +3962,26 @@
 
       window.addEventListener("resize", function () { fsW = 0; fsH = 0; }, false);
 
+      fsOverlayEl.addEventListener("touchstart", function (e) {
+        if (!window.__fsOpen) return;
+        if (e.target !== fsCanvasEl && !isZenHidden()) {
+          if (singleTapHideTimer) { clearTimeout(singleTapHideTimer); singleTapHideTimer = null; }
+          wakeZenHud();
+        }
+      }, false);
+      fsOverlayEl.addEventListener("mousedown", function (e) {
+        if (!window.__fsOpen) return;
+        if (e.target !== fsCanvasEl && !isZenHidden()) {
+          if (singleTapHideTimer) { clearTimeout(singleTapHideTimer); singleTapHideTimer = null; }
+          wakeZenHud();
+        }
+      }, false);
+
       var fsTouchX = 0, fsTouchY = 0, fsTouchTime = 0, lastTapMs = 0;
+      var fsWasHiddenOnTouch = false, lastTouchEndMs = 0, lastFsMouseX = -1, lastFsMouseY = -1;
       fsCanvasEl.addEventListener("touchstart", function (e) {
+        fsWasHiddenOnTouch = isZenHidden();
+        if (singleTapHideTimer) { clearTimeout(singleTapHideTimer); singleTapHideTimer = null; }
         wakeZenHud();
         if (e.touches && e.touches.length === 1) {
           fsTouchX = e.touches[0].clientX;
@@ -3753,10 +3990,11 @@
         }
       }, false);
       fsCanvasEl.addEventListener("touchend", function (e) {
+        lastTouchEndMs = Date.now();
         if (!e.changedTouches || !e.changedTouches.length) return;
         var dx = e.changedTouches[0].clientX - fsTouchX;
         var dy = e.changedTouches[0].clientY - fsTouchY;
-        var dt = Date.now() - fsTouchTime;
+        var dt = lastTouchEndMs - fsTouchTime;
         if (dt < 450 && Math.abs(dx) > 75 && Math.abs(dy) < 60) {
           if (dx < 0) {
             window.sendMediaCmd("next");
@@ -3767,19 +4005,48 @@
           }
           return;
         }
-        if (Math.abs(dx) < 16 && Math.abs(dy) < 16 && dt < 260) {
-          var nowTap = Date.now();
+        if (Math.abs(dx) < 16 && Math.abs(dy) < 16 && dt < 280) {
+          var nowTap = lastTouchEndMs;
           if (nowTap - lastTapMs < 320) {
+            if (singleTapHideTimer) { clearTimeout(singleTapHideTimer); singleTapHideTimer = null; }
             window.sendMediaCmd("playpause");
             showFsToast(mediaIsPlaying ? "\u23f8 Pausa" : "\u25b6 Reproduciendo");
             lastTapMs = 0;
           } else {
             lastTapMs = nowTap;
+            if (!fsWasHiddenOnTouch && zenEnabled) {
+              singleTapHideTimer = setTimeout(function () {
+                singleTapHideTimer = null;
+                hideZenHudNow();
+              }, 330);
+            }
           }
         }
       }, false);
-      fsCanvasEl.addEventListener("mousemove", wakeZenHud, false);
+      fsCanvasEl.addEventListener("mousemove", function (e) {
+        if (Date.now() - lastTouchEndMs < 600) return;
+        if (Math.abs(e.clientX - lastFsMouseX) > 6 || Math.abs(e.clientY - lastFsMouseY) > 6) {
+          lastFsMouseX = e.clientX;
+          lastFsMouseY = e.clientY;
+          wakeZenHud();
+        }
+      }, false);
+      fsCanvasEl.addEventListener("click", function () {
+        if (Date.now() - lastTouchEndMs < 600) return;
+        if (Date.now() - lastHudWakeFromHiddenMs < 650) return;
+        if (isZenHidden()) {
+          wakeZenHud();
+        } else if (zenEnabled) {
+          if (singleTapHideTimer) clearTimeout(singleTapHideTimer);
+          singleTapHideTimer = setTimeout(function () {
+            singleTapHideTimer = null;
+            hideZenHudNow();
+          }, 280);
+        }
+      }, false);
       fsCanvasEl.addEventListener("dblclick", function () {
+        if (singleTapHideTimer) { clearTimeout(singleTapHideTimer); singleTapHideTimer = null; }
+        wakeZenHud();
         window.sendMediaCmd("playpause");
         showFsToast(mediaIsPlaying ? "\u23f8 Pausa" : "\u25b6 Reproduciendo");
       }, false);
@@ -4561,9 +4828,10 @@
           fsCtx.lineWidth = 2.5;
           fsCtx.stroke();
 
-          var dialR = Math.min(w * 0.21, h * 0.24);
-          drawVuDial(fsCtx, w * 0.28, h * 0.35, dialR, vuLeft, "CH L \u2022 GRAVES", palCss1);
-          drawVuDial(fsCtx, w * 0.72, h * 0.35, dialR, vuRight, "CH R \u2022 ARMON\u00cdA", palCss2);
+          var dialR = Math.min(w * 0.21, h * 0.23);
+          var vuCenterY = isZenHidden() ? (h * 0.36) : Math.max(h * 0.43, 276 + dialR * 0.42);
+          drawVuDial(fsCtx, w * 0.28, vuCenterY, dialR, vuLeft, "CH L \u2022 GRAVES", palCss1);
+          drawVuDial(fsCtx, w * 0.72, vuCenterY, dialR, vuRight, "CH R \u2022 ARMON\u00cdA", palCss2);
         }
         // Scene 3: Live Karaoke Lyrics Wave
         else if (fsScene === 3) {
@@ -4584,9 +4852,10 @@
         // Scene 4: Pure Full-Screen Visualizer (giant selected style!)
         else if (fsScene === 4) {
           var padPureX = Math.round(w * 0.05);
-          var pureTop = 104;
-          var pureH = h - pureTop - 210;
-          renderCustomVisualizer(fsCtx, padPureX, pureTop, w - padPureX * 2, Math.max(180, pureH), active, vizMode, fsBarGrad);
+          var pureTop = isZenHidden() ? 58 : 224;
+          var pureBot = isZenHidden() ? 104 : 210;
+          var pureH = h - pureTop - pureBot;
+          renderCustomVisualizer(fsCtx, padPureX, pureTop, w - padPureX * 2, Math.max(160, pureH), active, vizMode, fsBarGrad);
         }
         // Scene 5: 3D Octagonal Infinite Warp Tunnel (Zero rectangles!)
         else if (fsScene === 5) {
@@ -4902,6 +5171,7 @@
 
       loadVizPrefs();
       applyEcoUI();
+      applyZenBtnUI();
       if (!ecoMode) {
         pollMs = 1000;
         var r1 = document.getElementById("rate1sBtn");
